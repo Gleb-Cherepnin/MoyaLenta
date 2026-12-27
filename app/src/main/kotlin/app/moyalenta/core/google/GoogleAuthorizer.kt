@@ -91,7 +91,10 @@ class PlayServicesGoogleAuthorizer @Inject constructor(@param:ApplicationContext
 
         CommonStatusCodes.SIGN_IN_REQUIRED -> GoogleAccess.Failed(AppError.SIGN_IN_REQUIRED)
 
-        // Нет или устарели сервисы Google Play либо сборка не зарегистрирована в Google Cloud.
+        // Пакета и подписи этой сборки нет среди клиентов OAuth в Google Cloud.
+        CommonStatusCodes.DEVELOPER_ERROR -> GoogleAccess.Failed(AppError.APP_NOT_REGISTERED)
+
+        // Обычно сервисов Google Play нет или они устарели.
         else -> GoogleAccess.Failed(AppError.SIGN_IN_UNAVAILABLE)
     }
 

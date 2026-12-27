@@ -35,6 +35,8 @@ fun AppError.toText(): ErrorText = when (this) {
         R.string.error_sign_in_unavailable_text,
     )
 
+    AppError.APP_NOT_REGISTERED -> settings(R.string.error_not_registered, R.string.error_not_registered_text)
+
     AppError.NO_CHANNEL -> settings(R.string.error_no_channel, R.string.error_no_channel_text)
 
     AppError.SUBSCRIPTIONS_PRIVATE -> retry(R.string.error_private, R.string.error_private_text)

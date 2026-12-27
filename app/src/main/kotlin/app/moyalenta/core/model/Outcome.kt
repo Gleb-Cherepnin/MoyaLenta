@@ -12,6 +12,7 @@ enum class AppError {
     KEY_UNAVAILABLE,
     SIGN_IN_REQUIRED,
     SIGN_IN_UNAVAILABLE,
+    APP_NOT_REGISTERED,
     NO_CHANNEL,
     SUBSCRIPTIONS_PRIVATE,
     CHANNEL_NOT_FOUND,
@@ -29,7 +30,7 @@ enum class AppError {
     val isGlobal: Boolean
         get() = when (this) {
             NO_INTERNET, QUOTA_EXCEEDED, INVALID_KEY, KEY_RESTRICTED, API_DISABLED, KEY_UNAVAILABLE,
-            SIGN_IN_REQUIRED, SIGN_IN_UNAVAILABLE,
+            SIGN_IN_REQUIRED, SIGN_IN_UNAVAILABLE, APP_NOT_REGISTERED,
             -> true
 
             else -> false

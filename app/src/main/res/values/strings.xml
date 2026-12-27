@@ -143,6 +143,8 @@
     <string name="error_sign_in_text">Нет доступа к твоим подпискам. Войди через Google и разреши просмотр YouTube.</string>
     <string name="error_sign_in_unavailable">Вход через Google недоступен</string>
     <string name="error_sign_in_unavailable_text">Обнови сервисы Google Play или подключи свой ключ.</string>
+    <string name="error_not_registered">Вход через Google ещё не настроен</string>
+    <string name="error_not_registered_text">Автору нужно зарегистрировать приложение в Google Cloud. Пока можно подключить свой ключ.</string>
     <string name="error_no_channel">У аккаунта нет канала YouTube</string>
     <string name="error_no_channel_text">Выбери другой аккаунт или создай канал в приложении YouTube.</string>
     <string name="error_private">Список подписок закрыт</string>
