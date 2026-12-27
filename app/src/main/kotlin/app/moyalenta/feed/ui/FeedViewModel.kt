@@ -124,7 +124,7 @@ class FeedViewModel @Inject constructor(
             notifier.clear()
             feed.markAllSeen()
             val manualOnly = settings.settings.map { it.refreshHours == 0 }.first()
-            val neverLoaded = state.first { it.updatedAt != null || it.loading || it.error != null }.updatedAt == null
+            val neverLoaded = synchronizer.status.first().lastSuccessAt == null
             if (!manualOnly || neverLoaded) refresh.automatic()
             feed.markAllSeen()
         }

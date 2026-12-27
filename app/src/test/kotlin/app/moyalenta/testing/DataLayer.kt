@@ -95,7 +95,7 @@ class DataLayer : ExternalResource() {
         YouTubeDataSource(api, quota, ApiErrorMapper(json))
     }
     val settings by lazy { PreferencesSettingsRepository(store) }
-    val account by lazy { DefaultAccountRepository(store, cipher, remote, quota) }
+    val account by lazy { DefaultAccountRepository(store, cipher, remote, quota, db.syncDao()) }
     val feed by lazy { RoomFeedRepository(db.videoDao()) }
     val watched by lazy { RoomWatchedRepository(db.watchedDao(), clock) }
     val channels by lazy { RoomChannelsRepository(db.channelDao()) }

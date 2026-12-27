@@ -264,6 +264,20 @@ class FeedSyncTest {
     }
 
     @Test
+    fun `после замены неверного ключа лента обновляется сразу`() = runTest {
+        data.connect()
+        data.publish("a", "one")
+        data.youTube.intercept = { FakeYouTube.error(400, "keyInvalid") }
+        assertEquals(Outcome.Failure(AppError.INVALID_KEY), data.refresh.automatic())
+        assertNull("со старым ключом час ждём", data.refresh.automatic())
+
+        data.youTube.intercept = { null }
+        data.connect()
+        assertNull(data.synchronizer.status.first().error)
+        assertEquals(Outcome.Success(SyncReport(1, 0)), data.refresh.automatic())
+    }
+
+    @Test
     fun `без настройки возвращается NOT_CONFIGURED`() = runTest {
         assertEquals(Outcome.Failure(AppError.NOT_CONFIGURED), sync())
     }

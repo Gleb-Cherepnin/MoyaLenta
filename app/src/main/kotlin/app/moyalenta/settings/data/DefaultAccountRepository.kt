@@ -4,6 +4,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
+import app.moyalenta.core.database.SyncDao
 import app.moyalenta.core.model.Account
 import app.moyalenta.core.model.AppError
 import app.moyalenta.core.model.Outcome
@@ -26,6 +27,7 @@ class DefaultAccountRepository @Inject constructor(
     private val cipher: ApiKeyCipher,
     private val remote: YouTubeDataSource,
     private val quota: QuotaTracker,
+    private val syncDao: SyncDao,
 ) : AccountRepository {
     override val account: Flow<Account?> = store.data.map { it.toAccount() }.distinctUntilChanged()
 
@@ -68,6 +70,8 @@ class DefaultAccountRepository @Inject constructor(
 
     private suspend fun save(account: Account, key: String) {
         val encrypted = cipher.encrypt(key)
+        // Прежние ошибки и отметки времени относились к старому подключению.
+        syncDao.clearState()
         store.edit {
             it[API_KEY] = encrypted
             it[CHANNEL_ID] = account.channelId

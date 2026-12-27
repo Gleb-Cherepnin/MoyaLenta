@@ -17,6 +17,9 @@ interface SyncDao {
     @Upsert
     suspend fun saveState(state: SyncStateEntity)
 
+    @Query("DELETE FROM sync_state")
+    suspend fun clearState()
+
     @Query("SELECT units FROM quota_usage WHERE day = :day")
     fun observeUnits(day: String): Flow<Int?>
 

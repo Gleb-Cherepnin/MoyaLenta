@@ -155,6 +155,10 @@ class FeedViewModelTest {
         val before = data.youTube.count("subscriptions")
         data.clock.advance(Duration.ofDays(1))
         vm.onShown()
+        // Новый ViewModel: так выглядит холодный старт приложения.
+        val restarted = viewModel()
+        restarted.onShown()
+        restarted.state.first { it.count == 1 }
         vm.onRefresh()
         vm.state.first { it.updatedAt == data.clock.now && !it.refreshing }
         assertEquals("обновило только ручное действие", before + 1, data.youTube.count("subscriptions"))
