@@ -19,6 +19,7 @@ class ApiErrorMapper @Inject constructor(private val json: Json) {
     fun fromHttp(code: Int, body: String): AppError {
         val reasons = parseReasons(body)
         return reasons.firstNotNullOfOrNull { REASONS[it] } ?: when (code) {
+            HTTP_UNAUTHORIZED -> AppError.SIGN_IN_REQUIRED
             HTTP_NOT_FOUND -> AppError.NOT_FOUND
             HTTP_TOO_MANY -> AppError.RATE_LIMITED
             in HTTP_SERVER_ERRORS -> AppError.SERVER
@@ -36,6 +37,7 @@ class ApiErrorMapper @Inject constructor(private val json: Json) {
     }
 
     private companion object {
+        const val HTTP_UNAUTHORIZED = 401
         const val HTTP_NOT_FOUND = 404
         const val HTTP_TOO_MANY = 429
         val HTTP_SERVER_ERRORS = 500..599
@@ -56,6 +58,9 @@ class ApiErrorMapper @Inject constructor(private val json: Json) {
             "API_KEY_HTTP_REFERRER_BLOCKED" to AppError.KEY_RESTRICTED,
             "ipRefererBlocked" to AppError.KEY_RESTRICTED,
             "subscriptionForbidden" to AppError.SUBSCRIPTIONS_PRIVATE,
+            "ACCESS_TOKEN_SCOPE_INSUFFICIENT" to AppError.SIGN_IN_REQUIRED,
+            "insufficientPermissions" to AppError.SIGN_IN_REQUIRED,
+            "youtubeSignupRequired" to AppError.NO_CHANNEL,
             "subscriberNotFound" to AppError.CHANNEL_NOT_FOUND,
             "channelNotFound" to AppError.CHANNEL_NOT_FOUND,
         )

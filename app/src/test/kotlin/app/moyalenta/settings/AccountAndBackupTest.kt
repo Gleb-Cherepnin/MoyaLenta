@@ -5,7 +5,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.moyalenta.core.model.AppError
 import app.moyalenta.core.model.Outcome
 import app.moyalenta.core.model.ThemeMode
-import app.moyalenta.settings.domain.Credentials
+import app.moyalenta.core.network.ApiAuth
 import app.moyalenta.settings.domain.ImportReport
 import app.moyalenta.testing.DataLayer
 import app.moyalenta.testing.FakeYouTube
@@ -31,7 +31,7 @@ class AccountAndBackupTest {
     fun `подключение сохраняет зашифрованный ключ и ID канала`() = runTest {
         data.connect()
         val credentials = (data.account.credentials() as Outcome.Success).value
-        assertEquals(KEY, credentials.apiKey)
+        assertEquals(KEY, (credentials.auth as ApiAuth.Key).value)
         assertEquals(FakeYouTube.ME, credentials.channelId)
         assertFalse(data.store.data.first().asMap().values.any { it == KEY })
         assertFalse(credentials.toString().contains(KEY))
@@ -59,7 +59,7 @@ class AccountAndBackupTest {
     fun `пустой ключ оставляет прежний, утрата Keystore просит ввести заново`() = runTest {
         data.connect()
         assertTrue(data.account.connect("", FakeYouTube.ME) is Outcome.Success)
-        assertEquals(KEY, (data.account.credentials() as Outcome.Success<Credentials>).value.apiKey)
+        assertEquals(KEY, ((data.account.credentials() as Outcome.Success).value.auth as ApiAuth.Key).value)
         data.cipher.broken = true
         assertEquals(Outcome.Failure(AppError.KEY_UNAVAILABLE), data.account.credentials())
     }

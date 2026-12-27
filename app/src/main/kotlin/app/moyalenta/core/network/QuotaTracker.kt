@@ -14,10 +14,10 @@ class QuotaTracker @Inject constructor(private val dao: SyncDao, private val clo
 
     suspend fun tryConsume(): Boolean = dao.tryConsume(today(), DAILY_LIMIT)
 
-    /** Сервер сообщил, что лимит кончился раньше нашего счётчика: ключ использовали где-то ещё. */
+    /** Сервер сообщил, что лимит кончился раньше нашего счётчика: лимит делят и другие телефоны. */
     suspend fun markExhausted() = dao.saveUsage(QuotaUsageEntity(today(), DAILY_LIMIT))
 
-    /** У нового ключа своя квота. */
+    /** У нового ключа и у входа через Google своя квота. */
     suspend fun reset() = dao.clearUsage()
 
     private fun today(): String = clock.instant().atZone(QUOTA_ZONE).toLocalDate().toString()

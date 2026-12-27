@@ -2,6 +2,7 @@ package app.moyalenta.core.network
 
 import app.moyalenta.core.model.AppError
 import app.moyalenta.core.model.Outcome
+import app.moyalenta.core.model.flatMap
 import app.moyalenta.core.model.map
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -20,37 +21,32 @@ class YouTubeDataSource @Inject constructor(
 ) {
     private val permits = Semaphore(MAX_PARALLEL)
 
-    suspend fun findChannel(key: String, ref: ChannelRef): Outcome<ChannelDto> {
-        val result = call {
-            when (ref) {
-                is ChannelRef.Id -> api.channels(key, part = "snippet", ids = ref.value)
-                is ChannelRef.Handle -> api.channels(key, part = "snippet", handle = ref.value)
-            }
+    suspend fun findChannel(auth: ApiAuth, ref: ChannelRef): Outcome<ChannelDto> = call {
+        when (ref) {
+            is ChannelRef.Id -> api.channels(auth.headers, part = "snippet", ids = ref.value)
+            is ChannelRef.Handle -> api.channels(auth.headers, part = "snippet", handle = ref.value)
         }
-        return when (result) {
-            is Outcome.Failure -> result
+    }.single(AppError.CHANNEL_NOT_FOUND)
 
-            is Outcome.Success ->
-                result.value.items.firstOrNull()?.let { Outcome.Success(it) }
-                    ?: Outcome.Failure(AppError.CHANNEL_NOT_FOUND)
-        }
-    }
+    /** Канал того, кто вошёл через Google. */
+    suspend fun myChannel(auth: ApiAuth.Google): Outcome<ChannelDto> =
+        call { api.channels(auth.headers, part = "snippet", mine = true) }.single(AppError.NO_CHANNEL)
 
-    /** Один дешёвый запрос: открыт ли список подписок. */
-    suspend fun checkSubscriptions(key: String, channelId: String): Outcome<Unit> =
-        call { api.subscriptions(key, channelId, maxResults = 1) }.map { }
+    /** Один дешёвый запрос: доступен ли список подписок. */
+    suspend fun checkSubscriptions(auth: ApiAuth, channelId: String): Outcome<Unit> =
+        subscriptionPage(auth, channelId, token = null, size = 1).map { }
 
     /**
      * Все подписки. Количество из totalResults не сверяем: YouTube учитывает в нём удалённые каналы,
      * которых в списке нет. Но совсем пустой ответ при ненулевом счётчике считаем сбоем,
      * иначе он стёр бы всю ленту.
      */
-    suspend fun subscriptions(key: String, channelId: String): Outcome<List<SubscriptionDto>> {
+    suspend fun subscriptions(auth: ApiAuth, channelId: String): Outcome<List<SubscriptionDto>> {
         val all = mutableListOf<SubscriptionDto>()
         var token: String? = null
         var declared = 0
         do {
-            when (val page = call { api.subscriptions(key, channelId, token) }) {
+            when (val page = subscriptionPage(auth, channelId, token)) {
                 is Outcome.Failure -> return page
 
                 is Outcome.Success -> {
@@ -63,14 +59,38 @@ class YouTubeDataSource @Inject constructor(
         return if (all.isEmpty() && declared > 0) Outcome.Failure(AppError.SERVER) else Outcome.Success(all)
     }
 
-    suspend fun channelContents(key: String, ids: List<String>): Outcome<List<ChannelDto>> =
-        call { api.channels(key, part = "contentDetails", ids = ids.joinToString(",")) }.map { it.items }
+    private suspend fun subscriptionPage(
+        auth: ApiAuth,
+        channelId: String,
+        token: String?,
+        size: Int = YouTubeApi.PAGE_SIZE,
+    ): Outcome<PageDto<SubscriptionDto>> = when (auth) {
+        is ApiAuth.Key ->
+            call { api.subscriptions(auth.headers, channelId = channelId, pageToken = token, maxResults = size) }
 
-    suspend fun uploads(key: String, playlistId: String, pageToken: String?): Outcome<PageDto<PlaylistItemDto>> =
-        call { api.playlistItems(key, playlistId, pageToken) }
+        // mine вместо ID: только так YouTube отдаёт закрытый список его владельцу.
+        is ApiAuth.Google ->
+            call {
+                api.subscriptions(auth.headers, mine = true, pageToken = token, maxResults = size)
+            }.flatMap { page ->
+                // На телефоне бывает несколько аккаунтов Google. Чужие подписки подменили бы ленту.
+                val foreign = page.items.any { it.snippet.channelId.let { id -> id != null && id != channelId } }
+                if (foreign) Outcome.Failure(AppError.SIGN_IN_REQUIRED) else Outcome.Success(page)
+            }
+    }
 
-    suspend fun videos(key: String, ids: List<String>): Outcome<List<VideoDto>> =
-        call { api.videos(key, ids.joinToString(",")) }.map { it.items }
+    private fun Outcome<PageDto<ChannelDto>>.single(ifMissing: AppError): Outcome<ChannelDto> = flatMap { page ->
+        page.items.firstOrNull()?.let { Outcome.Success(it) } ?: Outcome.Failure(ifMissing)
+    }
+
+    suspend fun channelContents(auth: ApiAuth, ids: List<String>): Outcome<List<ChannelDto>> =
+        call { api.channels(auth.headers, part = "contentDetails", ids = ids.joinToString(",")) }.map { it.items }
+
+    suspend fun uploads(auth: ApiAuth, playlistId: String, pageToken: String?): Outcome<PageDto<PlaylistItemDto>> =
+        call { api.playlistItems(auth.headers, playlistId, pageToken) }
+
+    suspend fun videos(auth: ApiAuth, ids: List<String>): Outcome<List<VideoDto>> =
+        call { api.videos(auth.headers, ids.joinToString(",")) }.map { it.items }
 
     private suspend fun <T> call(request: suspend () -> T): Outcome<T> {
         var attempt = 0

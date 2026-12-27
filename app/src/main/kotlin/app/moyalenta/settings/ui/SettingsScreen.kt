@@ -56,6 +56,7 @@ import java.time.LocalDate
 
 class SettingsActions(
     val onAccount: () -> Unit = {},
+    val onSignOut: () -> Unit = {},
     val onHideShorts: (Boolean) -> Unit = {},
     val onRefreshHours: (Int) -> Unit = {},
     val onNotifications: (Boolean) -> Unit = {},
@@ -81,6 +82,7 @@ fun SettingsRoute(onAccount: () -> Unit, viewModel: SettingsViewModel = hiltView
     val actions = remember(viewModel, context, onAccount) {
         SettingsActions(
             onAccount = onAccount,
+            onSignOut = viewModel::onSignOut,
             onHideShorts = viewModel::onHideShorts,
             onRefreshHours = viewModel::onRefreshHours,
             onNotifications = { enabled ->
@@ -147,20 +149,48 @@ private fun AccountSection(state: SettingsUiState, actions: SettingsActions) {
             )
         }
     }
+    val google = state.account?.google == true
+    if (google) SharedQuota(state.quotaUsed) else OwnQuota(state.quotaUsed)
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
+        QuietButton(
+            stringResource(if (google) R.string.settings_account_switch else R.string.settings_account_change),
+            actions.onAccount,
+        )
+        QuietButton(stringResource(R.string.settings_sign_out), actions.onSignOut)
+    }
+    Text(
+        stringResource(R.string.settings_sign_out_text),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    if (google) {
+        val context = LocalContext.current
+        LinkButton(stringResource(R.string.settings_google_access)) { context.openLink(URL_GOOGLE_ACCESS) }
+    }
+}
+
+private const val URL_GOOGLE_ACCESS = "https://security.google.com/settings/security/permissions"
+
+@Composable
+private fun OwnQuota(used: Int) {
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
         Text(
-            stringResource(R.string.settings_quota, state.quotaUsed, QuotaTracker.DAILY_LIMIT),
+            stringResource(R.string.settings_quota, used, QuotaTracker.DAILY_LIMIT),
             style = MaterialTheme.typography.bodyMedium,
         )
         LinearProgressIndicator(
-            progress = { state.quotaUsed.toFloat() / QuotaTracker.DAILY_LIMIT },
+            progress = { used.toFloat() / QuotaTracker.DAILY_LIMIT },
             modifier = Modifier.fillMaxWidth(),
             color = MaterialTheme.colorScheme.tertiary,
             drawStopIndicator = {},
         )
     }
-    QuietButton(stringResource(R.string.settings_account_change), actions.onAccount)
 }
+
+/** Лимит общий, и сколько потратили остальные, телефон не знает. Шкала здесь обманывала бы. */
+@Composable
+private fun SharedQuota(used: Int) =
+    Text(stringResource(R.string.settings_quota_shared, used), style = MaterialTheme.typography.bodyMedium)
 
 @Composable
 private fun FeedSection(state: SettingsUiState, actions: SettingsActions) {

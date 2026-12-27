@@ -51,7 +51,7 @@ object AppModule {
     fun dataStore(@ApplicationContext context: Context): DataStore<Preferences> =
         PreferenceDataStoreFactory.create { context.preferencesDataStoreFile("settings") }
 
-    /** Логирующего перехватчика нет намеренно: в заголовках ключ API. */
+    /** Логирующего перехватчика нет намеренно: в заголовках ключ API или токен Google. */
     @Provides
     @Singleton
     fun youTubeApi(json: Json, identity: AppIdentityInterceptor): YouTubeApi = Retrofit.Builder()

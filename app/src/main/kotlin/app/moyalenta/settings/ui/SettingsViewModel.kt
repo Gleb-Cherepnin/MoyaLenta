@@ -43,7 +43,7 @@ class SettingsViewModel @Inject constructor(
     private val settings: SettingsRepository,
     private val backup: BackupRepository,
     private val feed: FeedRepository,
-    account: AccountRepository,
+    private val account: AccountRepository,
     quota: QuotaTracker,
 ) : ViewModel() {
     private data class Local(val message: SettingsMessage? = null, val denied: Boolean = false)
@@ -54,6 +54,10 @@ class SettingsViewModel @Inject constructor(
         combine(settings.settings, account.account, quota.observeUsedToday(), local) { settings, account, used, local ->
             SettingsUiState(settings, account, used, local.message, local.denied)
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), SettingsUiState())
+
+    fun onSignOut() {
+        viewModelScope.launch { account.disconnect() }
+    }
 
     fun onHideShorts(value: Boolean) = update { it.copy(hideShorts = value) }
 

@@ -3,6 +3,7 @@ package app.moyalenta.core
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.moyalenta.core.model.AppError
 import app.moyalenta.core.model.Outcome
+import app.moyalenta.core.network.ApiAuth
 import app.moyalenta.core.network.ApiErrorMapper
 import app.moyalenta.core.network.QuotaTracker
 import app.moyalenta.testing.DataLayer
@@ -24,7 +25,7 @@ class YouTubeDataSourceTest {
     @get:Rule
     val data = DataLayer()
 
-    private suspend fun request() = data.remote.videos(KEY, listOf("x"))
+    private suspend fun request() = data.remote.videos(ApiAuth.Key(KEY), listOf("x"))
 
     @Test
     fun `временная ошибка повторяется, каждая попытка тратит квоту`() = runTest {

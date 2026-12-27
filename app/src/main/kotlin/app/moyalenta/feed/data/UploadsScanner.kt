@@ -5,6 +5,7 @@ import app.moyalenta.core.database.ChannelEntity
 import app.moyalenta.core.database.VideoDao
 import app.moyalenta.core.model.AppError
 import app.moyalenta.core.model.Outcome
+import app.moyalenta.core.network.ApiAuth
 import app.moyalenta.core.network.PageDto
 import app.moyalenta.core.network.PlaylistItemDto
 import app.moyalenta.core.network.YouTubeDataSource
@@ -23,20 +24,20 @@ class UploadsScanner @Inject constructor(
     private val channelDao: ChannelDao,
     private val videoDao: VideoDao,
 ) {
-    suspend fun scan(key: String): List<ChannelScan> = coroutineScope {
+    suspend fun scan(auth: ApiAuth): List<ChannelScan> = coroutineScope {
         channelDao.getAll()
             .filter { it.subscribed && !it.hidden && it.uploadsPlaylistId != null }
-            .map { channel -> async { scanChannel(key, channel) } }
+            .map { channel -> async { scanChannel(auth, channel) } }
             .awaitAll()
     }
 
-    private suspend fun scanChannel(key: String, channel: ChannelEntity): ChannelScan {
+    private suspend fun scanChannel(auth: ApiAuth, channel: ChannelEntity): ChannelScan {
         val known = videoDao.idsOfChannel(channel.id).toHashSet()
         val found = mutableListOf<FoundVideo>()
         var token: String? = null
         var page = 0
         do {
-            when (val result = remote.uploads(key, channel.uploadsPlaylistId.orEmpty(), token)) {
+            when (val result = remote.uploads(auth, channel.uploadsPlaylistId.orEmpty(), token)) {
                 // Недочитанный канал отбрасываем целиком, чтобы в середине не осталась дыра.
                 is Outcome.Failure -> return failed(channel, result.error)
 

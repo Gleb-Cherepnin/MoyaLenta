@@ -19,6 +19,9 @@ class FakeYouTube : Dispatcher() {
 
     val subscriptions = CopyOnWriteArrayList<String>()
     val videos = CopyOnWriteArrayList<FakeVideo>()
+
+    /** Канал того, кому принадлежит токен. null: у аккаунта нет канала. */
+    var me: String? = ME
     val requests = CopyOnWriteArrayList<RecordedRequest>()
 
     /** Сколько YouTube заявляет в totalResults сверх реального списка. */
@@ -44,6 +47,7 @@ class FakeYouTube : Dispatcher() {
 
     private fun channels(request: RecordedRequest): MockResponse {
         val ids = request.url.queryParameter("id")?.split(",")
+            ?: listOfNotNull(me).takeIf { request.isMine() }
             ?: listOf(ME).filter { request.url.queryParameter("forHandle") == "@me" }
         return json(
             ids.joinToString(",", """{"items":[""", "]}") {
@@ -55,8 +59,10 @@ class FakeYouTube : Dispatcher() {
 
     private fun subscriptions(request: RecordedRequest): MockResponse {
         val (items, next) = page(subscriptions, request, subscriptionsPageSize)
+        val owner = if (request.isMine()) me else request.url.queryParameter("channelId")
         val body = items.joinToString(",") {
-            """{"snippet":{"title":"Канал $it","resourceId":{"channelId":"$it"},"thumbnails":{}}}"""
+            """{"snippet":{"channelId":"$owner","title":"Канал $it",
+            "resourceId":{"channelId":"$it"},"thumbnails":{}}}"""
         }
         val total = subscriptions.size + phantomSubscriptions
         return json("""{"items":[$body],"pageInfo":{"totalResults":$total}$next}""")
@@ -81,6 +87,8 @@ class FakeYouTube : Dispatcher() {
         }
         return json("""{"items":[$body]}""")
     }
+
+    private fun RecordedRequest.isMine() = url.queryParameter("mine") == "true"
 
     private fun <T> page(all: List<T>, request: RecordedRequest, size: Int): Pair<List<T>, String> {
         val offset = request.url.queryParameter("pageToken")?.toInt() ?: 0

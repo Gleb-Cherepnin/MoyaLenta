@@ -37,7 +37,7 @@ class ScreensViewModelTest {
 
     @Test
     fun `подключение показывает ошибку, затем успех и забывает ключ`() = runTest {
-        val vm = data.track(ConnectViewModel(data.account))
+        val vm = data.track(ConnectViewModel(data.account, data.google))
         assertFalse(vm.state.value.canSubmit)
         vm.onKey(" $KEY ")
         vm.onChannel("@me")

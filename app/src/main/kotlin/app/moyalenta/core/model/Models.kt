@@ -41,7 +41,13 @@ data class AppSettings(
     }
 }
 
-data class Account(val channelId: String, val title: String, val handle: String)
+data class Account(
+    val channelId: String,
+    val title: String,
+    val handle: String,
+    /** Вход через Google, а не свой ключ: квота общая на всех пользователей приложения. */
+    val google: Boolean = false,
+)
 
 /** Ролики не длиннее этого порога скрывает настройка «Скрывать короткие». */
 val SHORT_VIDEO_LIMIT: Duration = Duration.ofMinutes(3)

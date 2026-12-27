@@ -10,6 +10,9 @@ enum class AppError {
     KEY_RESTRICTED,
     API_DISABLED,
     KEY_UNAVAILABLE,
+    SIGN_IN_REQUIRED,
+    SIGN_IN_UNAVAILABLE,
+    NO_CHANNEL,
     SUBSCRIPTIONS_PRIVATE,
     CHANNEL_NOT_FOUND,
     NOT_FOUND,
@@ -25,7 +28,10 @@ enum class AppError {
     /** Касается всех запросов сразу, а не одного канала. */
     val isGlobal: Boolean
         get() = when (this) {
-            NO_INTERNET, QUOTA_EXCEEDED, INVALID_KEY, KEY_RESTRICTED, API_DISABLED, KEY_UNAVAILABLE -> true
+            NO_INTERNET, QUOTA_EXCEEDED, INVALID_KEY, KEY_RESTRICTED, API_DISABLED, KEY_UNAVAILABLE,
+            SIGN_IN_REQUIRED, SIGN_IN_UNAVAILABLE,
+            -> true
+
             else -> false
         }
 }

@@ -2,6 +2,8 @@ package app.moyalenta.core.di
 
 import app.moyalenta.channels.data.RoomChannelsRepository
 import app.moyalenta.channels.domain.ChannelsRepository
+import app.moyalenta.core.google.GoogleAuthorizer
+import app.moyalenta.core.google.PlayServicesGoogleAuthorizer
 import app.moyalenta.core.network.NetworkMonitor
 import app.moyalenta.core.network.SystemNetworkMonitor
 import app.moyalenta.core.notifications.NewVideosNotifier
@@ -30,6 +32,9 @@ import dagger.hilt.components.SingletonComponent
 interface RepositoryModule {
     @Binds
     fun cipher(impl: KeystoreApiKeyCipher): ApiKeyCipher
+
+    @Binds
+    fun google(impl: PlayServicesGoogleAuthorizer): GoogleAuthorizer
 
     @Binds
     fun feed(impl: RoomFeedRepository): FeedRepository

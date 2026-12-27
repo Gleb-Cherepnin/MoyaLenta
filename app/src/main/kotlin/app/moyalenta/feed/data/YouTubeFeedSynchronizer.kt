@@ -11,6 +11,7 @@ import app.moyalenta.core.model.Outcome
 import app.moyalenta.core.model.errorOrNull
 import app.moyalenta.core.model.flatMap
 import app.moyalenta.core.model.map
+import app.moyalenta.core.network.ApiAuth
 import app.moyalenta.core.network.ChannelDto
 import app.moyalenta.core.network.SubscriptionDto
 import app.moyalenta.core.network.YouTubeApi.Companion.PAGE_SIZE
@@ -71,7 +72,7 @@ class YouTubeFeedSynchronizer @Inject constructor(
             lastResult = null
             syncing.value = true
             try {
-                account.credentials().flatMap { run(it) }.also {
+                runRenewingToken().also {
                     lastResult = it
                     saveState(it)
                 }
@@ -81,19 +82,27 @@ class YouTubeFeedSynchronizer @Inject constructor(
         }
     }
 
+    /** Токен Google могли отозвать или он истёк посреди работы. Второй отказ подряд уже настоящий. */
+    private suspend fun runRenewingToken(): Outcome<SyncReport> {
+        val credentials = account.credentials()
+        val result = credentials.flatMap { run(it) }
+        val rejected = credentials is Outcome.Success && result.errorOrNull() == AppError.SIGN_IN_REQUIRED
+        return if (rejected) account.credentials(renew = true).flatMap { run(it) } else result
+    }
+
     private suspend fun run(credentials: Credentials): Outcome<SyncReport> {
         removeExpired()
-        val prepared = remote.subscriptions(credentials.apiKey, credentials.channelId).flatMap { subscriptions ->
+        val prepared = remote.subscriptions(credentials.auth, credentials.channelId).flatMap { subscriptions ->
             channelDao.applySubscriptions(subscriptions.map { it.toRow() }, feedFrom = millisAgo(FIRST_WINDOW))
-            loadUploadPlaylists(credentials.apiKey)
+            loadUploadPlaylists(credentials.auth)
         }
         prepared.errorOrNull()?.let { return Outcome.Failure(it) }
 
-        val scans = scanner.scan(credentials.apiKey)
+        val scans = scanner.scan(credentials.auth)
         val newVideos = scans.flatMap { it.found }.sortedBy { it.publishedAt }.map { it.id }.distinct()
         // Старые вперёд: если связь оборвётся, следующий проход не решит, что пропущенное уже загружено.
-        val loadError = loadDetails(credentials.apiKey, newVideos)
-            ?: loadDetails(credentials.apiKey, idsToRefresh() - newVideos.toSet(), existing = true)
+        val loadError = loadDetails(credentials.auth, newVideos)
+            ?: loadDetails(credentials.auth, idsToRefresh() - newVideos.toSet(), existing = true)
 
         val errors = scans.mapNotNull { it.error }
         val fatal = loadError
@@ -102,10 +111,10 @@ class YouTubeFeedSynchronizer @Inject constructor(
         return if (fatal != null) Outcome.Failure(fatal) else Outcome.Success(SyncReport(newVideos.size, errors.size))
     }
 
-    private suspend fun loadUploadPlaylists(key: String): Outcome<Unit> {
+    private suspend fun loadUploadPlaylists(auth: ApiAuth): Outcome<Unit> {
         val missing = channelDao.getAll().filter { it.subscribed && it.uploadsPlaylistId == null }.map { it.id }
         for (chunk in missing.chunked(PAGE_SIZE)) {
-            val result = remote.channelContents(key, chunk).map { channels -> saveUploadPlaylists(channels) }
+            val result = remote.channelContents(auth, chunk).map { channels -> saveUploadPlaylists(channels) }
             if (result is Outcome.Failure) return result
         }
         return Outcome.Success(Unit)
@@ -119,9 +128,9 @@ class YouTubeFeedSynchronizer @Inject constructor(
         (videoDao.idsToRefresh(staleBefore = millisAgo(REFRESH_AFTER)) + watchedDao.idsWithoutMetadata()).distinct()
 
     /** Возвращает ошибку, на которой загрузка остановилась, или null. */
-    private suspend fun loadDetails(key: String, ids: List<String>, existing: Boolean = false): AppError? {
+    private suspend fun loadDetails(auth: ApiAuth, ids: List<String>, existing: Boolean = false): AppError? {
         for (chunk in ids.chunked(PAGE_SIZE)) {
-            when (val result = remote.videos(key, chunk)) {
+            when (val result = remote.videos(auth, chunk)) {
                 is Outcome.Failure -> return result.error
 
                 is Outcome.Success -> {

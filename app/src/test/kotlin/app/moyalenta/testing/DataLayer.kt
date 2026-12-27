@@ -77,6 +77,7 @@ class DataLayer : ExternalResource() {
     val clock = MutableClock()
     val youTube = FakeYouTube()
     val cipher = FakeCipher()
+    val google = FakeGoogle()
     private val viewModels = mutableListOf<ViewModel>()
     private val json = Json { ignoreUnknownKeys = true }
 
@@ -95,12 +96,12 @@ class DataLayer : ExternalResource() {
         YouTubeDataSource(api, quota, ApiErrorMapper(json))
     }
     val settings by lazy { PreferencesSettingsRepository(store) }
-    val account by lazy { DefaultAccountRepository(store, cipher, remote, quota, db.syncDao()) }
+    val account by lazy { DefaultAccountRepository(store, cipher, remote, quota, db.syncDao(), google) }
     val feed by lazy { RoomFeedRepository(db.videoDao()) }
     val watched by lazy { RoomWatchedRepository(db.watchedDao(), clock) }
     val channels by lazy { RoomChannelsRepository(db.channelDao()) }
     val synchronizer by lazy { newSynchronizer() }
-    val refresh by lazy { RefreshFeedUseCase(synchronizer, clock) }
+    val refresh by lazy { RefreshFeedUseCase(synchronizer, account, clock) }
     val backup by lazy {
         DefaultBackupRepository(
             context,

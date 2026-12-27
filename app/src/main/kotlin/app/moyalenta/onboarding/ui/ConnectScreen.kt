@@ -1,5 +1,8 @@
 package app.moyalenta.onboarding.ui
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.IntentSenderRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -52,23 +55,43 @@ import app.moyalenta.core.ui.openLink
 import app.moyalenta.core.ui.toText
 import kotlinx.coroutines.flow.drop
 
-/** Один экран для первого запуска и для смены ключа. [onBack] есть только во втором случае. */
+class ConnectActions(
+    val onGoogle: () -> Unit = {},
+    val onOwnKey: () -> Unit = {},
+    val onKey: (String) -> Unit = {},
+    val onChannel: (String) -> Unit = {},
+    val onSubmit: () -> Unit = {},
+)
+
+/** Один экран для первого запуска и для смены аккаунта. [onBack] есть только во втором случае. */
 @Composable
 fun ConnectRoute(onBack: (() -> Unit)? = null, viewModel: ConnectViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val back by rememberUpdatedState(onBack)
+    val consent = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) {
+        viewModel.onConsentResult(it.data)
+    }
+    val actions = remember(viewModel) {
+        ConnectActions(
+            onGoogle = viewModel::onGoogle,
+            onOwnKey = viewModel::onOwnKey,
+            onKey = viewModel::onKey,
+            onChannel = viewModel::onChannel,
+            onSubmit = viewModel::onSubmit,
+        )
+    }
     LaunchedEffect(state.connected) { if (state.connected) back?.invoke() }
-    ConnectScreen(state, viewModel::onKey, viewModel::onChannel, viewModel::onSubmit, onBack)
+    LaunchedEffect(state.consent) {
+        state.consent?.let {
+            consent.launch(IntentSenderRequest.Builder(it).build())
+            viewModel.onConsentShown()
+        }
+    }
+    ConnectScreen(state, actions, onBack)
 }
 
 @Composable
-fun ConnectScreen(
-    state: ConnectUiState,
-    onKey: (String) -> Unit,
-    onChannel: (String) -> Unit,
-    onSubmit: () -> Unit,
-    onBack: (() -> Unit)? = null,
-) {
+fun ConnectScreen(state: ConnectUiState, actions: ConnectActions, onBack: (() -> Unit)? = null) {
     Box(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), contentAlignment = Alignment.TopCenter) {
         Column(
             modifier = Modifier.widthIn(max = Spacing.contentWidth).padding(Spacing.l),
@@ -89,37 +112,65 @@ fun ConnectScreen(
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            KeyField(state, onKey)
-            OutlinedTextField(
-                value = state.channel,
-                onValueChange = onChannel,
-                modifier = Modifier.fillMaxWidth(),
-                label = { Text(stringResource(R.string.connect_channel)) },
-                singleLine = true,
-                isError = state.error == AppError.CHANNEL_NOT_FOUND,
-                keyboardOptions = KeyboardOptions(
-                    autoCorrectEnabled = false,
-                    keyboardType = KeyboardType.Uri,
-                    imeAction = ImeAction.Go,
-                ),
-                keyboardActions = KeyboardActions(onGo = { onSubmit() }),
-            )
-            AnimatedVisibility(state.error != null) { state.error?.let { ConnectError(it) } }
-            PrimaryButton(
-                stringResource(if (state.checking) R.string.connect_checking else R.string.connect_submit),
-                onSubmit,
-                Modifier.fillMaxWidth(),
-                enabled = state.canSubmit,
-            )
-            Text(
-                stringResource(R.string.connect_security),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            ConnectHelp()
+            if (state.ownKey) OwnKeyForm(state, actions) else GoogleSignIn(state, actions)
+            TextButton(
+                actions.onOwnKey,
+                enabled = !state.checking,
+                contentPadding = PaddingValues(vertical = Spacing.s),
+            ) {
+                Text(stringResource(if (state.ownKey) R.string.connect_use_google else R.string.connect_use_key))
+            }
+            if (state.ownKey) ConnectHelp()
         }
     }
 }
+
+@Composable
+private fun GoogleSignIn(state: ConnectUiState, actions: ConnectActions) {
+    AnimatedVisibility(state.error != null) { state.error?.let { ConnectError(it) } }
+    PrimaryButton(
+        stringResource(if (state.checking) R.string.connect_checking else R.string.connect_google),
+        actions.onGoogle,
+        Modifier.fillMaxWidth(),
+        enabled = !state.checking,
+    )
+    Note(R.string.connect_google_security)
+}
+
+@Composable
+private fun OwnKeyForm(state: ConnectUiState, actions: ConnectActions) {
+    KeyField(state, actions.onKey)
+    OutlinedTextField(
+        value = state.channel,
+        onValueChange = actions.onChannel,
+        modifier = Modifier.fillMaxWidth(),
+        label = { Text(stringResource(R.string.connect_channel)) },
+        singleLine = true,
+        isError = state.error == AppError.CHANNEL_NOT_FOUND,
+        keyboardOptions = KeyboardOptions(
+            autoCorrectEnabled = false,
+            keyboardType = KeyboardType.Uri,
+            imeAction = ImeAction.Go,
+        ),
+        keyboardActions = KeyboardActions(onGo = { actions.onSubmit() }),
+    )
+    AnimatedVisibility(state.error != null) { state.error?.let { ConnectError(it) } }
+    PrimaryButton(
+        stringResource(if (state.checking) R.string.connect_checking else R.string.connect_submit),
+        actions.onSubmit,
+        Modifier.fillMaxWidth(),
+        enabled = state.canSubmit,
+    )
+    if (state.hasSavedKey) Note(R.string.connect_key_saved)
+    Note(R.string.connect_security)
+}
+
+@Composable
+private fun Note(text: Int) = Text(
+    stringResource(text),
+    style = MaterialTheme.typography.bodySmall,
+    color = MaterialTheme.colorScheme.onSurfaceVariant,
+)
 
 @Composable
 private fun KeyField(state: ConnectUiState, onKey: (String) -> Unit) {

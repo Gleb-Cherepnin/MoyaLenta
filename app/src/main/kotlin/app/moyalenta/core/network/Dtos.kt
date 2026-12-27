@@ -36,6 +36,8 @@ data class SubscriptionDto(val snippet: SubscriptionSnippetDto)
 
 @Serializable
 data class SubscriptionSnippetDto(
+    /** Канал подписчика, а не того, на кого подписаны. */
+    val channelId: String? = null,
     val title: String,
     val resourceId: ResourceIdDto,
     val thumbnails: Map<String, ThumbnailDto> = emptyMap(),

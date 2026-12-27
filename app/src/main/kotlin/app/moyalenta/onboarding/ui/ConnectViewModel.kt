@@ -1,7 +1,12 @@
 package app.moyalenta.onboarding.ui
 
+import android.app.PendingIntent
+import android.content.Intent
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import app.moyalenta.core.google.GoogleAccess
+import app.moyalenta.core.google.GoogleAuthorizer
+import app.moyalenta.core.model.Account
 import app.moyalenta.core.model.AppError
 import app.moyalenta.core.model.Outcome
 import app.moyalenta.settings.domain.AccountRepository
@@ -15,6 +20,8 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 data class ConnectUiState(
+    /** Раскрыта форма своего ключа. По умолчанию предлагаем вход через Google. */
+    val ownKey: Boolean = false,
     val apiKey: String = "",
     val channel: String = "",
     /** Ключ уже сохранён, поле можно не заполнять. */
@@ -22,6 +29,8 @@ data class ConnectUiState(
     val checking: Boolean = false,
     val error: AppError? = null,
     val connected: Boolean = false,
+    /** Экран Google, который нужно показать. */
+    val consent: PendingIntent? = null,
 ) {
     val canSubmit: Boolean get() = !checking && channel.isNotBlank() && (hasSavedKey || apiKey.isNotBlank())
 
@@ -30,17 +39,25 @@ data class ConnectUiState(
 }
 
 @HiltViewModel
-class ConnectViewModel @Inject constructor(private val account: AccountRepository) : ViewModel() {
+class ConnectViewModel @Inject constructor(
+    private val account: AccountRepository,
+    private val google: GoogleAuthorizer,
+) : ViewModel() {
     private val mutableState = MutableStateFlow(ConnectUiState())
     val state: StateFlow<ConnectUiState> = mutableState.asStateFlow()
 
     init {
         viewModelScope.launch {
             val saved = account.account.first() ?: return@launch
+            if (saved.google) return@launch
             val hasKey = account.credentials() is Outcome.Success
-            mutableState.update { it.copy(channel = it.channel.ifEmpty { saved.handle }, hasSavedKey = hasKey) }
+            mutableState.update {
+                it.copy(ownKey = true, channel = it.channel.ifEmpty { saved.handle }, hasSavedKey = hasKey)
+            }
         }
     }
+
+    fun onOwnKey() = mutableState.update { it.copy(ownKey = !it.ownKey, error = null) }
 
     fun onKey(value: String) = mutableState.update { it.copy(apiKey = value.trim(), error = null) }
 
@@ -50,14 +67,37 @@ class ConnectViewModel @Inject constructor(private val account: AccountRepositor
         val current = mutableState.value
         if (!current.canSubmit) return
         mutableState.update { it.copy(checking = true, error = null) }
-        viewModelScope.launch {
-            val result = account.connect(current.apiKey, current.channel)
-            mutableState.update {
-                when (result) {
-                    is Outcome.Success -> it.copy(apiKey = "", checking = false, connected = true)
-                    is Outcome.Failure -> it.copy(checking = false, error = result.error)
-                }
-            }
+        viewModelScope.launch { finish(account.connect(current.apiKey, current.channel)) }
+    }
+
+    fun onGoogle() {
+        if (mutableState.value.checking) return
+        mutableState.update { it.copy(checking = true, error = null) }
+        viewModelScope.launch { handle(google.authorize(chooseAccount = true)) }
+    }
+
+    /** Экран Google открыт. Пока он сверху, «Проверяю…» остаётся. */
+    fun onConsentShown() = mutableState.update { it.copy(consent = null) }
+
+    fun onConsentResult(data: Intent?) {
+        // Систему могли попросить пересоздать приложение, пока человек был на экране Google.
+        mutableState.update { it.copy(checking = true, error = null) }
+        viewModelScope.launch { handle(google.fromResult(data)) }
+    }
+
+    private suspend fun handle(access: GoogleAccess) {
+        when (access) {
+            is GoogleAccess.Granted -> finish(account.connectGoogle(access.accessToken))
+            is GoogleAccess.NeedsConsent -> mutableState.update { it.copy(consent = access.screen) }
+            is GoogleAccess.Failed -> finish(Outcome.Failure(access.error))
+            GoogleAccess.Cancelled -> mutableState.update { it.copy(checking = false) }
+        }
+    }
+
+    private fun finish(result: Outcome<Account>) = mutableState.update {
+        when (result) {
+            is Outcome.Success -> it.copy(apiKey = "", checking = false, connected = true)
+            is Outcome.Failure -> it.copy(checking = false, error = result.error)
         }
     }
 }
