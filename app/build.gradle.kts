@@ -4,6 +4,7 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.ksp)
     alias(libs.plugins.hilt)
+    alias(libs.plugins.room)
     alias(libs.plugins.ktlint)
     alias(libs.plugins.detekt)
 }
@@ -47,6 +48,11 @@ android {
 
     testOptions {
         unitTests.isIncludeAndroidResources = true
+        // Каждый процесс Robolectric занимает до гигабайта, больше трёх на 16 ГБ не держим.
+        unitTests.all {
+            it.maxParallelForks = 3
+            it.maxHeapSize = "1g"
+        }
     }
 
     lint {
@@ -61,6 +67,10 @@ kotlin {
     compilerOptions {
         allWarningsAsErrors = true
     }
+}
+
+room3 {
+    schemaDirectory("$projectDir/schemas")
 }
 
 ktlint {
@@ -87,7 +97,20 @@ dependencies {
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
 
+    implementation(libs.room.runtime)
+    ksp(libs.room.compiler)
+    implementation(libs.androidx.datastore.preferences)
+    implementation(libs.kotlinx.coroutines.android)
+    implementation(libs.kotlinx.serialization.json)
+    implementation(libs.retrofit)
+    implementation(libs.retrofit.kotlinx.serialization)
+    implementation(libs.okhttp)
+
     testImplementation(libs.junit)
+    testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.turbine)
+    testImplementation(libs.okhttp.mockwebserver)
+    testImplementation(libs.room.testing)
     testImplementation(libs.robolectric)
     testImplementation(libs.androidx.test.junit)
     testImplementation(platform(libs.compose.bom))

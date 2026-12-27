@@ -2,6 +2,8 @@ naming:
   FunctionNaming:
     ignoreAnnotated: ['Composable']
 style:
+  ReturnCount:
+    max: 3
   MagicNumber:
     ignoreAnnotated: ['Composable']
     ignorePropertyDeclaration: true
@@ -10,6 +12,10 @@ style:
 complexity:
   LongParameterList:
     ignoreDefaultParameters: true
-    ignoreAnnotated: ['Composable']
+    ignoreAnnotated: ['Composable', 'Inject']
   LongMethod:
     ignoreAnnotated: ['Composable']
+  TooManyFunctions:
+    thresholdInClasses: 15
+    thresholdInInterfaces: 15
+    thresholdInFiles: 20
