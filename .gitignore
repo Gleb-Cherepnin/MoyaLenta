@@ -15,4 +15,6 @@ keystore.properties
 signing/
 
 *.apk
+# Готовая сборка для скачивания лежит в репозитории намеренно.
+!release/*.apk
 *.aab
