@@ -14,7 +14,7 @@ interface WatchedDao {
                v.durationSeconds, v.isLive, w.watchedAt
         FROM watched w JOIN videos v ON v.id = w.videoId
         ORDER BY w.watchedAt DESC, v.id
-        """
+        """,
     )
     fun observeHistory(): Flow<List<WatchedVideoRow>>
 
@@ -36,7 +36,7 @@ interface WatchedDao {
         """
         SELECT w.videoId FROM watched w
         WHERE w.unavailable = 0 AND NOT EXISTS (SELECT 1 FROM videos v WHERE v.id = w.videoId)
-        """
+        """,
     )
     suspend fun idsWithoutMetadata(): List<String>
 

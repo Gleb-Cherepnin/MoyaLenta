@@ -16,7 +16,7 @@ import kotlinx.coroutines.sync.withPermit
 class YouTubeDataSource @Inject constructor(
     private val api: YouTubeApi,
     private val quota: QuotaTracker,
-    private val errors: ApiErrorMapper
+    private val errors: ApiErrorMapper,
 ) {
     private val permits = Semaphore(MAX_PARALLEL)
 

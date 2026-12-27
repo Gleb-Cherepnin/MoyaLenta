@@ -1,6 +1,6 @@
 package app.moyalenta.feed.data
 
-import app.moyalenta.core.database.VideoEntity
+import app.moyalenta.core.database.VideoMetadata
 import app.moyalenta.core.network.ThumbnailDto
 import app.moyalenta.core.network.VideoDto
 import java.time.Duration
@@ -11,10 +11,10 @@ private const val LIVE = "live"
 private const val UPCOMING = "upcoming"
 
 /** null для анонсов: они появятся в ленте, когда выйдут. */
-fun VideoDto.toEntity(fetchedAt: Long): VideoEntity? {
+fun VideoDto.toMetadata(fetchedAt: Long): VideoMetadata? {
     val published = parseInstant(snippet.publishedAt)
     if (published == null || snippet.liveBroadcastContent == UPCOMING) return null
-    return VideoEntity(
+    return VideoMetadata(
         id = id,
         channelId = snippet.channelId,
         channelTitle = snippet.channelTitle,
@@ -23,7 +23,7 @@ fun VideoDto.toEntity(fetchedAt: Long): VideoEntity? {
         publishedAt = published.toEpochMilli(),
         durationSeconds = parseDuration(contentDetails.duration),
         isLive = snippet.liveBroadcastContent == LIVE,
-        fetchedAt = fetchedAt
+        fetchedAt = fetchedAt,
     )
 }
 

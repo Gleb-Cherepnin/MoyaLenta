@@ -42,7 +42,7 @@ class YouTubeFeedSynchronizer @Inject constructor(
     private val videoDao: VideoDao,
     private val watchedDao: WatchedDao,
     private val syncDao: SyncDao,
-    private val clock: Clock
+    private val clock: Clock,
 ) : FeedSynchronizer {
     private val mutex = Mutex()
     private var lastResult: Outcome<SyncReport>? = null
@@ -54,7 +54,7 @@ class YouTubeFeedSynchronizer @Inject constructor(
         SyncStatus(
             lastAttemptAt = state?.lastAttemptAt?.let(Instant::ofEpochMilli),
             lastSuccessAt = state?.lastSuccessAt?.let(Instant::ofEpochMilli),
-            error = state?.lastError?.let { name -> AppError.entries.find { it.name == name } }
+            error = state?.lastError?.let { name -> AppError.entries.find { it.name == name } },
         )
     }
 
@@ -125,7 +125,7 @@ class YouTubeFeedSynchronizer @Inject constructor(
                 is Outcome.Failure -> return result.error
 
                 is Outcome.Success -> {
-                    videoDao.upsert(result.value.mapNotNull { it.toEntity(clock.millis()) })
+                    videoDao.upsert(result.value.mapNotNull { it.toMetadata(clock.millis()) })
                     val gone = chunk - result.value.mapTo(HashSet()) { it.id }
                     if (existing && gone.isNotEmpty()) {
                         videoDao.delete(gone)
@@ -152,8 +152,8 @@ class YouTubeFeedSynchronizer @Inject constructor(
                 // Без сети попытка не считается: обновимся сразу, как только связь появится.
                 lastAttemptAt = if (reachedNetwork) now else old.lastAttemptAt,
                 lastSuccessAt = if (error == null) now else old.lastSuccessAt,
-                lastError = error?.name
-            )
+                lastError = error?.name,
+            ),
         )
     }
 
@@ -162,7 +162,7 @@ class YouTubeFeedSynchronizer @Inject constructor(
     private fun SubscriptionDto.toRow() = SubscriptionRow(
         id = snippet.resourceId.channelId,
         title = snippet.title,
-        thumbnailUrl = (snippet.thumbnails["medium"] ?: snippet.thumbnails["default"])?.url
+        thumbnailUrl = (snippet.thumbnails["medium"] ?: snippet.thumbnails["default"])?.url,
     )
 
     private companion object {

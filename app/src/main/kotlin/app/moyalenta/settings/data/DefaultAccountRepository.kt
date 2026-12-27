@@ -25,7 +25,7 @@ class DefaultAccountRepository @Inject constructor(
     private val store: DataStore<Preferences>,
     private val cipher: ApiKeyCipher,
     private val remote: YouTubeDataSource,
-    private val quota: QuotaTracker
+    private val quota: QuotaTracker,
 ) : AccountRepository {
     override val account: Flow<Account?> = store.data.map { it.toAccount() }.distinctUntilChanged()
 
@@ -61,7 +61,7 @@ class DefaultAccountRepository @Inject constructor(
                 Account(
                     channelId = found.id,
                     title = found.snippet?.title.orEmpty(),
-                    handle = found.snippet?.customUrl ?: found.id
+                    handle = found.snippet?.customUrl ?: found.id,
                 )
             }
         }

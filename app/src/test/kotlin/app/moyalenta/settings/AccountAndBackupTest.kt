@@ -113,7 +113,7 @@ class AccountAndBackupTest {
             "[1]",
             """{"version":99}""",
             """{"version":1,"watched":[{"id":"'; DROP","at":1}]}""",
-            """{"version":1,"settings":{"refreshHours":-5}}"""
+            """{"version":1,"settings":{"refreshHours":-5}}""",
         ).forEach { assertEquals(it, Outcome.Failure(AppError.BAD_BACKUP), data.backup.import(it)) }
         assertTrue(data.db.watchedDao().getAll().isEmpty())
     }

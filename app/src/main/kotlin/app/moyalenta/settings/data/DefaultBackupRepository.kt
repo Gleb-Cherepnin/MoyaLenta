@@ -29,7 +29,7 @@ class DefaultBackupRepository @Inject constructor(
     private val channelDao: ChannelDao,
     private val settings: SettingsRepository,
     private val codec: BackupCodec,
-    @param:IoDispatcher private val io: CoroutineDispatcher
+    @param:IoDispatcher private val io: CoroutineDispatcher,
 ) : BackupRepository {
     override suspend fun exportTo(uri: String): Outcome<Unit> {
         val text = export()
@@ -50,8 +50,8 @@ class DefaultBackupRepository @Inject constructor(
                 watched = watchedDao.getAll().map { BackupDto.WatchedDto(it.videoId, it.watchedAt) },
                 channels = channelDao.getAll().filter { it.hidden || it.pinned }
                     .map { BackupDto.ChannelFlagsDto(it.id, it.hidden, it.pinned) },
-                settings = BackupDto.SettingsDto(current.hideShorts, current.theme.name, current.refreshHours)
-            )
+                settings = BackupDto.SettingsDto(current.hideShorts, current.theme.name, current.refreshHours),
+            ),
         )
     }
 
@@ -63,7 +63,7 @@ class DefaultBackupRepository @Inject constructor(
             old.copy(
                 hideShorts = backup.settings.hideShorts,
                 theme = ThemeMode.entries.find { it.name == backup.settings.theme } ?: old.theme,
-                refreshHours = backup.settings.refreshHours
+                refreshHours = backup.settings.refreshHours,
             )
         }
         return Outcome.Success(ImportReport(backup.watched.size, backup.channels.size))

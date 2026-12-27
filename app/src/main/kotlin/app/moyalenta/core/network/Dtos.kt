@@ -6,7 +6,7 @@ import kotlinx.serialization.Serializable
 data class PageDto<T>(
     val items: List<T> = emptyList(),
     val nextPageToken: String? = null,
-    val pageInfo: PageInfoDto? = null
+    val pageInfo: PageInfoDto? = null,
 )
 
 @Serializable
@@ -19,7 +19,7 @@ data class ThumbnailDto(val url: String)
 data class ChannelDto(
     val id: String,
     val snippet: ChannelSnippetDto? = null,
-    val contentDetails: ChannelContentDto? = null
+    val contentDetails: ChannelContentDto? = null,
 )
 
 @Serializable
@@ -38,7 +38,7 @@ data class SubscriptionDto(val snippet: SubscriptionSnippetDto)
 data class SubscriptionSnippetDto(
     val title: String,
     val resourceId: ResourceIdDto,
-    val thumbnails: Map<String, ThumbnailDto> = emptyMap()
+    val thumbnails: Map<String, ThumbnailDto> = emptyMap(),
 )
 
 @Serializable
@@ -54,7 +54,7 @@ data class PlaylistItemContentDto(val videoId: String, val videoPublishedAt: Str
 data class VideoDto(
     val id: String,
     val snippet: VideoSnippetDto,
-    val contentDetails: VideoContentDto = VideoContentDto()
+    val contentDetails: VideoContentDto = VideoContentDto(),
 )
 
 @Serializable
@@ -64,7 +64,7 @@ data class VideoSnippetDto(
     val channelTitle: String = "",
     val title: String,
     val thumbnails: Map<String, ThumbnailDto> = emptyMap(),
-    val liveBroadcastContent: String = "none"
+    val liveBroadcastContent: String = "none",
 )
 
 @Serializable

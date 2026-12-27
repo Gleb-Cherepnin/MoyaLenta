@@ -16,7 +16,7 @@ enum class AppError {
     NOT_CONFIGURED,
     BAD_BACKUP,
     FILE_ACCESS,
-    UNEXPECTED
+    UNEXPECTED,
     ;
 
     /** Повторять имеет смысл только то, что проходит само. */

@@ -46,6 +46,9 @@ android {
         compose = true
     }
 
+    // Схемы нужны тестам миграций. Подключены только к debug, в release не попадают.
+    sourceSets["debug"].assets.directories += "schemas"
+
     testOptions {
         unitTests.isIncludeAndroidResources = true
         // Каждый процесс Robolectric занимает до гигабайта, больше трёх на 16 ГБ не держим.
@@ -54,6 +57,9 @@ android {
             it.maxHeapSize = "1g"
         }
     }
+
+    // Язык задаёт приложение, а не система: ресурсы по языкам не делим.
+    bundle.language.enableSplit = false
 
     lint {
         warningsAsErrors = true
@@ -105,12 +111,21 @@ dependencies {
     implementation(libs.retrofit)
     implementation(libs.retrofit.kotlinx.serialization)
     implementation(libs.okhttp)
+    implementation(libs.androidx.core.splashscreen)
+    implementation(libs.androidx.navigation.compose)
+    implementation(libs.androidx.hilt.viewmodel.compose)
+    implementation(libs.androidx.hilt.work)
+    ksp(libs.androidx.hilt.compiler)
+    implementation(libs.androidx.work.runtime)
+    implementation(libs.coil.compose)
+    implementation(libs.coil.network.okhttp)
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.turbine)
     testImplementation(libs.okhttp.mockwebserver)
     testImplementation(libs.room.testing)
+    testImplementation(libs.androidx.work.testing)
     testImplementation(libs.robolectric)
     testImplementation(libs.androidx.test.junit)
     testImplementation(platform(libs.compose.bom))

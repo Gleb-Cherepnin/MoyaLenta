@@ -17,7 +17,7 @@ class ChannelRefTest {
             "@Nick" to ChannelRef.Handle("@Nick"),
             "Nick" to ChannelRef.Handle("@Nick"),
             "https://youtube.com/@Nick/videos?x=1" to ChannelRef.Handle("@Nick"),
-            "m.youtube.com/@Ник" to ChannelRef.Handle("@Ник")
+            "m.youtube.com/@Ник" to ChannelRef.Handle("@Ник"),
         )
         expected.forEach { (input, ref) -> assertEquals(input, ref, ChannelRef.parse(input)) }
     }

@@ -60,7 +60,7 @@ object AppModule {
             OkHttpClient.Builder()
                 .addInterceptor(identity)
                 .callTimeout(CALL_TIMEOUT_SECONDS, TimeUnit.SECONDS)
-                .build()
+                .build(),
         )
         .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
         .build()

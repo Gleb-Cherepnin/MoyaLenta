@@ -19,6 +19,7 @@ object DatabaseModule {
     fun database(@ApplicationContext context: Context): AppDatabase =
         Room.databaseBuilder<AppDatabase>(context, AppDatabase.NAME)
             .setDriver(AndroidSQLiteDriver())
+            .addMigrations(AppDatabase.MIGRATION_1_2)
             .build()
 
     @Provides

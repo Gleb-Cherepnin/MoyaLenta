@@ -14,7 +14,7 @@ class FakeYouTube : Dispatcher() {
         val publishedAt: Instant,
         val duration: String = "PT10M",
         val live: String = "none",
-        val title: String = "Видео $id"
+        val title: String = "Видео $id",
     )
 
     val subscriptions = CopyOnWriteArrayList<String>()
@@ -49,7 +49,7 @@ class FakeYouTube : Dispatcher() {
             ids.joinToString(",", """{"items":[""", "]}") {
                 """{"id":"$it","snippet":{"title":"Канал $it","customUrl":"@me"},
                 "contentDetails":{"relatedPlaylists":{"uploads":"UU${it.drop(2)}"}}}"""
-            }
+            },
         )
     }
 

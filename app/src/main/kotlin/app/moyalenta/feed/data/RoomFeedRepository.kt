@@ -12,6 +12,10 @@ import kotlinx.coroutines.flow.map
 
 class RoomFeedRepository @Inject constructor(private val videoDao: VideoDao) : FeedRepository {
     override fun observeFeed(): Flow<List<Video>> = videoDao.observeFeed().map { rows -> rows.map { it.toModel() } }
+
+    override suspend fun unseen(): List<Video> = videoDao.unnotified().map { it.toModel() }
+
+    override suspend fun markAllSeen() = videoDao.markAllNotified()
 }
 
 fun VideoEntity.toModel() = Video(
@@ -22,5 +26,5 @@ fun VideoEntity.toModel() = Video(
     thumbnailUrl = thumbnailUrl,
     publishedAt = Instant.ofEpochMilli(publishedAt),
     duration = durationSeconds?.let(Duration::ofSeconds),
-    isLive = isLive
+    isLive = isLive,
 )

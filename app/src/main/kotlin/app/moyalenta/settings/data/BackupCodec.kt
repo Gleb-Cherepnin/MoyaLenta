@@ -13,7 +13,7 @@ data class BackupDto(
     val version: Int,
     val watched: List<WatchedDto> = emptyList(),
     val channels: List<ChannelFlagsDto> = emptyList(),
-    val settings: SettingsDto = SettingsDto()
+    val settings: SettingsDto = SettingsDto(),
 ) {
     @Serializable
     data class WatchedDto(val id: String, val at: Long)
@@ -25,7 +25,7 @@ data class BackupDto(
     data class SettingsDto(
         val hideShorts: Boolean = false,
         val theme: String = ThemeMode.DARK.name,
-        val refreshHours: Int = AppSettings.DEFAULT_REFRESH_HOURS
+        val refreshHours: Int = AppSettings.DEFAULT_REFRESH_HOURS,
     )
 
     companion object {

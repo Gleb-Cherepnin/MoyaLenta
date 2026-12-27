@@ -9,7 +9,7 @@ data class Channel(
     val thumbnailUrl: String?,
     val hidden: Boolean,
     val pinned: Boolean,
-    val syncFailed: Boolean
+    val syncFailed: Boolean,
 )
 
 data class Video(
@@ -21,7 +21,7 @@ data class Video(
     val publishedAt: Instant,
     /** null, пока длительность неизвестна: например, идёт прямой эфир. */
     val duration: Duration?,
-    val isLive: Boolean
+    val isLive: Boolean,
 )
 
 data class WatchedVideo(val video: Video, val watchedAt: Instant)
@@ -33,7 +33,7 @@ data class AppSettings(
     val theme: ThemeMode = ThemeMode.DARK,
     /** 0 означает «только вручную». */
     val refreshHours: Int = DEFAULT_REFRESH_HOURS,
-    val notifications: Boolean = false
+    val notifications: Boolean = false,
 ) {
     companion object {
         const val DEFAULT_REFRESH_HOURS = 3

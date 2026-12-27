@@ -32,8 +32,8 @@ class RoomWatchedRepository @Inject constructor(private val dao: WatchedDao, pri
             thumbnailUrl = thumbnailUrl,
             publishedAt = Instant.ofEpochMilli(publishedAt),
             duration = durationSeconds?.let(Duration::ofSeconds),
-            isLive = isLive
+            isLive = isLive,
         ),
-        watchedAt = Instant.ofEpochMilli(watchedAt)
+        watchedAt = Instant.ofEpochMilli(watchedAt),
     )
 }

@@ -29,6 +29,6 @@ class RoomChannelsRepository @Inject constructor(private val dao: ChannelDao) : 
         hidden,
         pinned,
         syncFailed =
-            syncError != null
+            syncError != null,
     )
 }

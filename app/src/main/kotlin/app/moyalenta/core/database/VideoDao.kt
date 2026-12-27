@@ -14,12 +14,26 @@ interface VideoDao {
         WHERE c.subscribed = 1 AND c.hidden = 0
           AND NOT EXISTS (SELECT 1 FROM watched w WHERE w.videoId = v.id)
         ORDER BY v.publishedAt DESC, v.id
-        """
+        """,
     )
     fun observeFeed(): Flow<List<VideoEntity>>
 
-    @Upsert
-    suspend fun upsert(videos: List<VideoEntity>)
+    @Query(
+        """
+        SELECT v.* FROM videos v
+        JOIN channels c ON c.id = v.channelId
+        WHERE v.notified = 0 AND c.subscribed = 1 AND c.hidden = 0
+          AND NOT EXISTS (SELECT 1 FROM watched w WHERE w.videoId = v.id)
+        ORDER BY v.publishedAt DESC, v.id
+        """,
+    )
+    suspend fun unnotified(): List<VideoEntity>
+
+    @Query("UPDATE videos SET notified = 1 WHERE notified = 0")
+    suspend fun markAllNotified()
+
+    @Upsert(entity = VideoEntity::class)
+    suspend fun upsert(videos: List<VideoMetadata>)
 
     @Query("SELECT id FROM videos WHERE channelId = :channelId")
     suspend fun idsOfChannel(channelId: String): List<String>
@@ -31,7 +45,7 @@ interface VideoDao {
         LEFT JOIN channels c ON c.id = v.channelId
         WHERE (v.isLive = 1 OR v.fetchedAt < :staleBefore)
           AND (c.subscribed = 1 OR EXISTS (SELECT 1 FROM watched w WHERE w.videoId = v.id))
-        """
+        """,
     )
     suspend fun idsToRefresh(staleBefore: Long): List<String>
 

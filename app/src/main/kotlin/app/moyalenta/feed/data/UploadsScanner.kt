@@ -21,7 +21,7 @@ data class ChannelScan(val found: List<FoundVideo>, val error: AppError? = null)
 class UploadsScanner @Inject constructor(
     private val remote: YouTubeDataSource,
     private val channelDao: ChannelDao,
-    private val videoDao: VideoDao
+    private val videoDao: VideoDao,
 ) {
     suspend fun scan(key: String): List<ChannelScan> = coroutineScope {
         channelDao.getAll()

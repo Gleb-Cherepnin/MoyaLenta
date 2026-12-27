@@ -46,14 +46,14 @@ interface ChannelDao {
                     title = row.title,
                     thumbnailUrl = row.thumbnailUrl,
                     subscribed = true,
-                    feedFrom = feedFrom
+                    feedFrom = feedFrom,
                 )
 
                 else -> old.copy(
                     title = row.title,
                     thumbnailUrl = row.thumbnailUrl,
                     subscribed = true,
-                    feedFrom = if (old.subscribed) old.feedFrom else feedFrom
+                    feedFrom = if (old.subscribed) old.feedFrom else feedFrom,
                 )
             }
         }
@@ -73,7 +73,7 @@ interface ChannelDao {
                 val base = known[flag.id]
                     ?: ChannelEntity(id = flag.id, title = "", thumbnailUrl = null, subscribed = false, feedFrom = 0)
                 base.copy(hidden = flag.hidden, pinned = flag.pinned)
-            }
+            },
         )
     }
 }

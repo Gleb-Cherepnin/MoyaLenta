@@ -83,7 +83,7 @@ class YouTubeDataSourceTest {
         val cases = mapOf(
             "subscriptionForbidden" to AppError.SUBSCRIPTIONS_PRIVATE,
             "quotaExceeded" to AppError.QUOTA_EXCEEDED,
-            "API_KEY_ANDROID_APP_BLOCKED" to AppError.KEY_RESTRICTED
+            "API_KEY_ANDROID_APP_BLOCKED" to AppError.KEY_RESTRICTED,
         )
         cases.forEach { (reason, expected) ->
             assertEquals(expected, mapper.fromHttp(403, """{"error":{"errors":[{"reason":"$reason"}]}}"""))

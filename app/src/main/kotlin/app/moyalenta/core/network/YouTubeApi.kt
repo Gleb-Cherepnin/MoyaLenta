@@ -12,7 +12,7 @@ interface YouTubeApi {
         @Query("part") part: String,
         @Query("id") ids: String? = null,
         @Query("forHandle") handle: String? = null,
-        @Query("maxResults") maxResults: Int = PAGE_SIZE
+        @Query("maxResults") maxResults: Int = PAGE_SIZE,
     ): PageDto<ChannelDto>
 
     @GET("subscriptions")
@@ -21,7 +21,7 @@ interface YouTubeApi {
         @Query("channelId") channelId: String,
         @Query("pageToken") pageToken: String? = null,
         @Query("part") part: String = "snippet",
-        @Query("maxResults") maxResults: Int = PAGE_SIZE
+        @Query("maxResults") maxResults: Int = PAGE_SIZE,
     ): PageDto<SubscriptionDto>
 
     @GET("playlistItems")
@@ -30,14 +30,14 @@ interface YouTubeApi {
         @Query("playlistId") playlistId: String,
         @Query("pageToken") pageToken: String? = null,
         @Query("part") part: String = "contentDetails",
-        @Query("maxResults") maxResults: Int = PAGE_SIZE
+        @Query("maxResults") maxResults: Int = PAGE_SIZE,
     ): PageDto<PlaylistItemDto>
 
     @GET("videos")
     suspend fun videos(
         @Header(KEY_HEADER) key: String,
         @Query("id") ids: String,
-        @Query("part") part: String = "snippet,contentDetails"
+        @Query("part") part: String = "snippet,contentDetails",
     ): PageDto<VideoDto>
 
     companion object {

@@ -14,6 +14,11 @@ data class SyncReport(val newVideos: Int, val failedChannels: Int)
 interface FeedRepository {
     /** Непросмотренные видео видимых подписок, новые сверху. */
     fun observeFeed(): Flow<List<Video>>
+
+    /** Видео, о которых пользователь ещё не знает: ни уведомления, ни открытой ленты с ними не было. */
+    suspend fun unseen(): List<Video>
+
+    suspend fun markAllSeen()
 }
 
 interface FeedSynchronizer {

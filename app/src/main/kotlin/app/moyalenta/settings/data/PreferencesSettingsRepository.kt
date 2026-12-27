@@ -34,7 +34,7 @@ class PreferencesSettingsRepository @Inject constructor(private val store: DataS
             hideShorts = this[HIDE_SHORTS] ?: default.hideShorts,
             theme = ThemeMode.entries.find { it.name == this[THEME] } ?: default.theme,
             refreshHours = this[REFRESH_HOURS] ?: default.refreshHours,
-            notifications = this[NOTIFICATIONS] ?: default.notifications
+            notifications = this[NOTIFICATIONS] ?: default.notifications,
         )
     }
 

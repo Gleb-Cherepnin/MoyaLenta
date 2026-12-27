@@ -103,7 +103,7 @@ class DataLayer : ExternalResource() {
             db.channelDao(),
             settings,
             BackupCodec(json),
-            Dispatchers.IO
+            Dispatchers.IO,
         )
     }
 
@@ -115,7 +115,7 @@ class DataLayer : ExternalResource() {
         db.videoDao(),
         db.watchedDao(),
         db.syncDao(),
-        clock
+        clock,
     )
 
     suspend fun connect() {

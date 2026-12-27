@@ -57,7 +57,7 @@ class ApiErrorMapper @Inject constructor(private val json: Json) {
             "ipRefererBlocked" to AppError.KEY_RESTRICTED,
             "subscriptionForbidden" to AppError.SUBSCRIPTIONS_PRIVATE,
             "subscriberNotFound" to AppError.CHANNEL_NOT_FOUND,
-            "channelNotFound" to AppError.CHANNEL_NOT_FOUND
+            "channelNotFound" to AppError.CHANNEL_NOT_FOUND,
         )
     }
 }
