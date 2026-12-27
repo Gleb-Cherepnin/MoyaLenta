@@ -151,9 +151,11 @@ class GoogleSignInTest {
         assertNull(cancelled.error)
         assertFalse(cancelled.connected)
 
-        data.google.consentResult = GoogleAccess.Failed(AppError.SIGN_IN_UNAVAILABLE)
+        data.google.consentResult = GoogleAccess.Failed(AppError.SIGN_IN_UNAVAILABLE, "8: сбой")
         vm.onConsentResult(null)
-        assertEquals(AppError.SIGN_IN_UNAVAILABLE, vm.state.first { it.error != null }.error)
+        val failed = vm.state.first { it.error != null }
+        assertEquals(AppError.SIGN_IN_UNAVAILABLE, failed.error)
+        assertEquals("8: сбой", failed.errorDetails)
 
         data.google.consentResult = GoogleAccess.Granted(data.google.token)
         vm.onConsentResult(Intent())

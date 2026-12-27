@@ -127,7 +127,7 @@ fun ConnectScreen(state: ConnectUiState, actions: ConnectActions, onBack: (() ->
 
 @Composable
 private fun GoogleSignIn(state: ConnectUiState, actions: ConnectActions) {
-    AnimatedVisibility(state.error != null) { state.error?.let { ConnectError(it) } }
+    AnimatedVisibility(state.error != null) { state.error?.let { ConnectError(it, state.errorDetails) } }
     PrimaryButton(
         stringResource(if (state.checking) R.string.connect_checking else R.string.connect_google),
         actions.onGoogle,
@@ -154,7 +154,7 @@ private fun OwnKeyForm(state: ConnectUiState, actions: ConnectActions) {
         ),
         keyboardActions = KeyboardActions(onGo = { actions.onSubmit() }),
     )
-    AnimatedVisibility(state.error != null) { state.error?.let { ConnectError(it) } }
+    AnimatedVisibility(state.error != null) { state.error?.let { ConnectError(it, state.errorDetails) } }
     PrimaryButton(
         stringResource(if (state.checking) R.string.connect_checking else R.string.connect_submit),
         actions.onSubmit,
@@ -202,7 +202,7 @@ private fun KeyField(state: ConnectUiState, onKey: (String) -> Unit) {
 }
 
 @Composable
-private fun ConnectError(error: AppError) {
+private fun ConnectError(error: AppError, details: String?) {
     val content = error.toText()
     // Подсказка «показываю сохранённое» при подключении не к месту: сохранять ещё нечего.
     val text = if (error == AppError.NO_INTERNET) R.string.error_later_text else content.text
@@ -213,6 +213,9 @@ private fun ConnectError(error: AppError) {
             color = MaterialTheme.colorScheme.error,
         )
         Text(stringResource(text), style = MaterialTheme.typography.bodyMedium)
+        details?.let {
+            Text(stringResource(R.string.connect_google_details, it), style = MaterialTheme.typography.bodySmall)
+        }
     }
 }
 

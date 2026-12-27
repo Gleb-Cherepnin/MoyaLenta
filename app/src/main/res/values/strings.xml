@@ -105,6 +105,7 @@
     <string name="connect_edit_subtitle">Просмотренное и настройки останутся на месте.</string>
     <string name="connect_google">Войти через Google</string>
     <string name="connect_google_security">Приложение сможет только читать данные YouTube. Пароль видит только Google.</string>
+    <string name="connect_google_details">Ответ Google: %s</string>
     <string name="connect_use_key">Подключить свой ключ YouTube API</string>
     <string name="connect_use_google">Войти через Google</string>
     <string name="connect_key_saved">Ключ уже сохранён. Чтобы сменить только канал, оставь поле ключа пустым.</string>
@@ -142,7 +143,7 @@
     <string name="error_sign_in">Нужно войти заново</string>
     <string name="error_sign_in_text">Нет доступа к твоим подпискам. Войди через Google и разреши просмотр YouTube.</string>
     <string name="error_sign_in_unavailable">Вход через Google недоступен</string>
-    <string name="error_sign_in_unavailable_text">Обнови сервисы Google Play или подключи свой ключ.</string>
+    <string name="error_sign_in_unavailable_text">Проверь интернет и обновления сервисов Google Play. Пока можно подключить свой ключ.</string>
     <string name="error_not_registered">Вход через Google ещё не настроен</string>
     <string name="error_not_registered_text">Автору нужно зарегистрировать приложение в Google Cloud. Пока можно подключить свой ключ.</string>
     <string name="error_no_channel">У аккаунта нет канала YouTube</string>

@@ -24,7 +24,8 @@ sealed interface GoogleAccess {
 
     data object Cancelled : GoogleAccess
 
-    data class Failed(val error: AppError) : GoogleAccess
+    /** [details]: код и текст Google, по ним видно, что не так с настройкой. */
+    data class Failed(val error: AppError, val details: String? = null) : GoogleAccess
 }
 
 /** Доступ к YouTube от имени пользователя. Пароль приложение не видит, токен живёт около часа и не сохраняется. */
@@ -92,10 +93,10 @@ class PlayServicesGoogleAuthorizer @Inject constructor(@param:ApplicationContext
         CommonStatusCodes.SIGN_IN_REQUIRED -> GoogleAccess.Failed(AppError.SIGN_IN_REQUIRED)
 
         // Пакета и подписи этой сборки нет среди клиентов OAuth в Google Cloud.
-        CommonStatusCodes.DEVELOPER_ERROR -> GoogleAccess.Failed(AppError.APP_NOT_REGISTERED)
+        CommonStatusCodes.DEVELOPER_ERROR -> GoogleAccess.Failed(AppError.APP_NOT_REGISTERED, message)
 
-        // Обычно сервисов Google Play нет или они устарели.
-        else -> GoogleAccess.Failed(AppError.SIGN_IN_UNAVAILABLE)
+        // Нет или устарели сервисы Google Play, но бывают и другие причины: их покажет details.
+        else -> GoogleAccess.Failed(AppError.SIGN_IN_UNAVAILABLE, message)
     }
 
     private companion object {

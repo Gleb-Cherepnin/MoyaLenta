@@ -28,6 +28,8 @@ data class ConnectUiState(
     val hasSavedKey: Boolean = false,
     val checking: Boolean = false,
     val error: AppError? = null,
+    /** Ответ Google дословно, если он что-то объясняет. */
+    val errorDetails: String? = null,
     val connected: Boolean = false,
     /** Экран Google, который нужно показать. */
     val consent: PendingIntent? = null,
@@ -57,22 +59,22 @@ class ConnectViewModel @Inject constructor(
         }
     }
 
-    fun onOwnKey() = mutableState.update { it.copy(ownKey = !it.ownKey, error = null) }
+    fun onOwnKey() = mutableState.update { it.copy(ownKey = !it.ownKey, error = null, errorDetails = null) }
 
-    fun onKey(value: String) = mutableState.update { it.copy(apiKey = value.trim(), error = null) }
+    fun onKey(value: String) = mutableState.update { it.copy(apiKey = value.trim(), error = null, errorDetails = null) }
 
-    fun onChannel(value: String) = mutableState.update { it.copy(channel = value, error = null) }
+    fun onChannel(value: String) = mutableState.update { it.copy(channel = value, error = null, errorDetails = null) }
 
     fun onSubmit() {
         val current = mutableState.value
         if (!current.canSubmit) return
-        mutableState.update { it.copy(checking = true, error = null) }
+        mutableState.update { it.copy(checking = true, error = null, errorDetails = null) }
         viewModelScope.launch { finish(account.connect(current.apiKey, current.channel)) }
     }
 
     fun onGoogle() {
         if (mutableState.value.checking) return
-        mutableState.update { it.copy(checking = true, error = null) }
+        mutableState.update { it.copy(checking = true, error = null, errorDetails = null) }
         viewModelScope.launch { handle(google.authorize(chooseAccount = true)) }
     }
 
@@ -81,15 +83,20 @@ class ConnectViewModel @Inject constructor(
 
     fun onConsentResult(data: Intent?) {
         // Систему могли попросить пересоздать приложение, пока человек был на экране Google.
-        mutableState.update { it.copy(checking = true, error = null) }
+        mutableState.update { it.copy(checking = true, error = null, errorDetails = null) }
         viewModelScope.launch { handle(google.fromResult(data)) }
     }
 
     private suspend fun handle(access: GoogleAccess) {
         when (access) {
             is GoogleAccess.Granted -> finish(account.connectGoogle(access.accessToken))
+
             is GoogleAccess.NeedsConsent -> mutableState.update { it.copy(consent = access.screen) }
-            is GoogleAccess.Failed -> finish(Outcome.Failure(access.error))
+
+            is GoogleAccess.Failed -> mutableState.update {
+                it.copy(checking = false, error = access.error, errorDetails = access.details)
+            }
+
             GoogleAccess.Cancelled -> mutableState.update { it.copy(checking = false) }
         }
     }
