@@ -1,0 +1,18 @@
+.gradle/
+.kotlin/
+build/
+*.nosync/
+local.properties
+.idea/
+*.iml
+.DS_Store
+captures/
+
+# Подпись и секреты: никогда не коммитим
+*.jks
+*.keystore
+keystore.properties
+signing/
+
+*.apk
+*.aab

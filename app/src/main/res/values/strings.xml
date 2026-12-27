@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="ru">
+    <string name="app_name">Моя лента</string>
+
+    <string name="tab_feed">Лента</string>
+    <string name="tab_channels">Каналы</string>
+    <string name="tab_history">История</string>
+    <string name="tab_settings">Настройки</string>
+
+    <string name="action_open">Перейти</string>
+    <string name="action_watched">Просмотрел</string>
+    <string name="action_undo">Отменить</string>
+    <string name="action_retry">Повторить</string>
+    <string name="action_to_settings">В настройки</string>
+    <string name="action_back">Назад</string>
+    <string name="action_clear">Очистить</string>
+    <string name="action_return">Вернуть в ленту</string>
+
+    <!-- Само число стоит рядом отдельным крупным элементом. -->
+    <plurals name="feed_new_videos" tools:ignore="ImpliedQuantity">
+        <item quantity="one">новое видео</item>
+        <item quantity="few">новых видео</item>
+        <item quantity="many">новых видео</item>
+        <item quantity="other">новых видео</item>
+    </plurals>
+    <string name="feed_all">Все</string>
+    <string name="feed_updating">Обновляю…</string>
+    <string name="feed_updated">Обновлено %s</string>
+    <string name="feed_never_updated">Ещё не обновлялась</string>
+    <string name="feed_loading">Лента загружается</string>
+    <string name="feed_empty_title">Всё просмотрено</string>
+    <string name="feed_empty_text">Новые видео появятся здесь сами. Можно потянуть вниз и проверить сейчас.</string>
+    <string name="feed_empty_filter_title">Здесь пусто</string>
+    <string name="feed_empty_filter_text">У этого канала нет новых видео.</string>
+    <string name="feed_show_all">Показать все</string>
+    <string name="feed_marked">Убрано из ленты</string>
+    <string name="feed_returned">Вернул в ленту</string>
+    <string name="feed_open_failed">Не нашёл ни YouTube, ни браузер, чтобы открыть видео</string>
+
+    <string name="video_live">Прямой эфир</string>
+    <string name="video_duration_description">длительность %s</string>
+    <string name="day_today">Сегодня</string>
+    <string name="day_yesterday">Вчера</string>
+    <string name="time_now">только что</string>
+    <string name="time_minutes">%d мин назад</string>
+    <string name="time_hours">%d ч назад</string>
+
+    <string name="channels_title">Каналы</string>
+    <string name="channels_search">Найти канал</string>
+    <string name="channels_pin">Закрепить</string>
+    <string name="channels_unpin">Открепить</string>
+    <string name="channels_hide">Скрыть из ленты</string>
+    <string name="channels_show">Показывать в ленте</string>
+    <string name="channels_hidden">Скрыт из ленты</string>
+    <string name="channels_failed">Не удалось обновить</string>
+    <string name="channels_filter_description">Показать ленту канала</string>
+    <string name="channels_empty_title">Подписок пока нет</string>
+    <string name="channels_empty_text">Каналы появятся после первого обновления ленты.</string>
+
+    <string name="history_title">Просмотренные</string>
+    <string name="history_search">Найти по названию или каналу</string>
+    <string name="history_empty_title">История пуста</string>
+    <string name="history_empty_text">Сюда попадёт всё, что ты откроешь или отметишь просмотренным.</string>
+    <string name="search_empty_title">Ничего не нашлось</string>
+    <string name="search_empty_text">Попробуй другой запрос.</string>
+
+    <string name="settings_title">Настройки</string>
+    <string name="settings_account">Подключение к YouTube</string>
+    <string name="settings_account_change">Изменить ключ или канал</string>
+    <string name="settings_account_switch">Сменить аккаунт</string>
+    <string name="settings_sign_out">Выйти</string>
+    <string name="settings_sign_out_text">После выхода просмотренное и настройки останутся на телефоне.</string>
+    <string name="settings_google_access">Отозвать доступ в аккаунте Google</string>
+    <string name="settings_quota_shared">Запросов к YouTube с этого телефона сегодня: %,d</string>
+    <string name="settings_quota">Квота сегодня: %1$,d из %2$,d</string>
+    <string name="settings_feed">Лента</string>
+    <string name="settings_hide_shorts">Скрывать видео до 3 минут</string>
+    <string name="settings_hide_shorts_text">Shorts и короткие ролики не попадут в ленту и уведомления</string>
+    <string name="settings_refresh">Обновлять в фоне</string>
+    <string name="settings_refresh_text">Android может сдвигать запуск, чтобы беречь батарею</string>
+    <string name="settings_refresh_hours">%d ч</string>
+    <string name="settings_refresh_manual">Вручную</string>
+    <string name="settings_notifications">Уведомления о новых видео</string>
+    <string name="settings_notifications_text">Приходят после фонового обновления</string>
+    <string name="settings_notifications_manual">Сейчас обновление только ручное, уведомлений не будет</string>
+    <string name="settings_notifications_denied">Android запретил уведомления. Разреши их в настройках системы.</string>
+    <string name="settings_theme">Тема</string>
+    <string name="settings_theme_dark">Тёмная</string>
+    <string name="settings_theme_light">Светлая</string>
+    <string name="settings_theme_system">Как в системе</string>
+    <string name="settings_data">Данные</string>
+    <string name="settings_data_text">Копия хранит просмотренное, отметки каналов и настройки. Ключа и входа в аккаунт в ней нет.</string>
+    <string name="settings_export">Экспорт</string>
+    <string name="settings_import">Импорт</string>
+    <string name="settings_export_done">Копия сохранена</string>
+    <string name="settings_import_done">Импортировано. Просмотренных: %1$d, каналов: %2$d</string>
+    <string name="settings_about">О приложении</string>
+    <string name="settings_about_text">Версия %s. Приложение использует YouTube API Services и не связано с YouTube. Данные хранятся только на телефоне.</string>
+    <string name="settings_terms">Условия YouTube</string>
+    <string name="settings_privacy">Конфиденциальность Google</string>
+
+    <string name="connect_title">Только новое\nот твоих каналов</string>
+    <string name="connect_subtitle">Посмотрел, и видео исчезло. Войди, и лента соберётся из твоих подписок.</string>
+    <string name="connect_edit_title">Подключение</string>
+    <string name="connect_edit_subtitle">Просмотренное и настройки останутся на месте.</string>
+    <string name="connect_google">Войти через Google</string>
+    <string name="connect_google_security">Приложение сможет только читать данные YouTube. Пароль видит только Google.</string>
+    <string name="connect_google_details">Ответ Google: %s</string>
+    <string name="connect_use_key">Подключить свой ключ YouTube API</string>
+    <string name="connect_use_google">Войти через Google</string>
+    <string name="connect_key_saved">Ключ уже сохранён. Чтобы сменить только канал, оставь поле ключа пустым.</string>
+    <string name="connect_key">Ключ YouTube API</string>
+    <string name="connect_key_show">Показать ключ</string>
+    <string name="connect_key_hide">Скрыть ключ</string>
+    <string name="connect_channel">Твой @ник или ID канала</string>
+    <string name="connect_submit">Проверить и подключить</string>
+    <string name="connect_checking">Проверяю…</string>
+    <string name="connect_security">Ключ шифруется в Android Keystore и отправляется только в Google.</string>
+    <string name="connect_help_title">Как всё подготовить</string>
+    <string name="connect_help_1">Включи YouTube Data API v3 в своём проекте Google Cloud. Это бесплатно.</string>
+    <string name="connect_help_1_link">Открыть Google Cloud</string>
+    <string name="connect_help_2">Создай ключ в разделе Credentials и ограничь его только YouTube Data API v3.</string>
+    <string name="connect_help_2_link">Открыть Credentials</string>
+    <string name="connect_help_3">Открой список подписок: выключи «Не показывать информацию о моих подписках».</string>
+    <string name="connect_help_3_link">Конфиденциальность YouTube</string>
+
+    <string name="error_no_internet">Нет интернета</string>
+    <string name="error_no_internet_text">Показываю сохранённое. Обновлю, когда появится связь.</string>
+    <string name="error_timeout">YouTube долго не отвечает</string>
+    <string name="error_server">YouTube временно недоступен</string>
+    <string name="error_rate">Слишком много запросов</string>
+    <string name="error_later_text">Попробуй ещё раз через пару минут.</string>
+    <string name="error_quota">Дневной лимит YouTube исчерпан</string>
+    <string name="error_quota_text">Он обновится в полночь по Лос-Анджелесу. Сохранённая лента работает.</string>
+    <string name="error_key">Ключ не подходит</string>
+    <string name="error_key_text">Проверь, что ключ скопирован целиком и не удалён в Google Cloud.</string>
+    <string name="error_restricted">Ограничения ключа мешают</string>
+    <string name="error_restricted_text">В Google Cloud разреши ключу YouTube Data API v3 и проверь ограничение по приложениям.</string>
+    <string name="error_api_disabled">YouTube Data API v3 выключен</string>
+    <string name="error_api_disabled_text">Включи его в проекте Google Cloud и подожди пару минут.</string>
+    <string name="error_key_lost">Нужно ввести ключ заново</string>
+    <string name="error_key_lost_text">Android удалил ключ шифрования. Просмотренное на месте.</string>
+    <string name="error_sign_in">Нужно войти заново</string>
+    <string name="error_sign_in_text">Нет доступа к твоим подпискам. Войди через Google и разреши просмотр YouTube.</string>
+    <string name="error_sign_in_unavailable">Вход через Google недоступен</string>
+    <string name="error_sign_in_unavailable_text">Проверь интернет и обновления сервисов Google Play. Пока можно подключить свой ключ.</string>
+    <string name="error_not_registered">Вход через Google ещё не настроен</string>
+    <string name="error_not_registered_text">Автору нужно зарегистрировать приложение в Google Cloud. Пока можно подключить свой ключ.</string>
+    <string name="error_no_channel">У аккаунта нет канала YouTube</string>
+    <string name="error_no_channel_text">Выбери другой аккаунт или создай канал в приложении YouTube.</string>
+    <string name="error_private">Список подписок закрыт</string>
+    <string name="error_private_text">Открой его в настройках конфиденциальности YouTube.</string>
+    <string name="error_channel">Канал не найден</string>
+    <string name="error_channel_text">Проверь @ник или вставь ID, который начинается с UC.</string>
+    <string name="error_not_configured">YouTube не подключён</string>
+    <string name="error_not_configured_text">Войди в аккаунт в настройках.</string>
+    <string name="error_backup">Файл не подходит</string>
+    <string name="error_backup_text">Это не копия «Моей ленты», или она повреждена.</string>
+    <string name="error_file">Не получилось открыть файл</string>
+    <string name="error_file_text">Выбери другое место и попробуй снова.</string>
+    <string name="error_unexpected">Что-то пошло не так</string>
+
+    <string name="notification_channel">Новые видео</string>
+    <plurals name="notification_summary">
+        <item quantity="one">%d новое видео</item>
+        <item quantity="few">%d новых видео</item>
+        <item quantity="many">%d новых видео</item>
+        <item quantity="other">%d новых видео</item>
+    </plurals>
+</resources>
