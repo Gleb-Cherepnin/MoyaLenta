@@ -13,7 +13,9 @@ class RefreshFeedUseCase @Inject constructor(private val synchronizer: FeedSynch
     /** null, если обновляться ещё рано. */
     suspend fun automatic(): Outcome<SyncReport>? {
         val last = synchronizer.status.first().lastAttemptAt
-        val due = last == null || Duration.between(last, clock.instant()) >= minInterval(synchronizer.estimateCost())
+        val elapsed = last?.let { Duration.between(it, clock.instant()) }
+        // Отрицательное время: часы перевели назад. Ждать, пока они догонят отметку, нельзя.
+        val due = elapsed == null || elapsed.isNegative || elapsed >= minInterval(synchronizer.estimateCost())
         return if (due) synchronizer.sync() else null
     }
 

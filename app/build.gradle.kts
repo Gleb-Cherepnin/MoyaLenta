@@ -1,3 +1,6 @@
+import java.time.Duration
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -8,6 +11,13 @@ plugins {
     alias(libs.plugins.ktlint)
     alias(libs.plugins.detekt)
 }
+
+fun properties(path: String?): Properties = Properties().apply {
+    path?.let(::File)?.takeIf { it.isFile }?.reader()?.use(::load)
+}
+
+// Ключ подписи и пароль лежат вне репозитория. Без них release собирается неподписанным.
+val signing = properties(properties(rootProject.file("local.properties").path).getProperty("signing.properties"))
 
 android {
     namespace = "app.moyalenta"
@@ -21,8 +31,19 @@ android {
         minSdk = 26
         targetSdk = 37
         versionCode = 1
-        versionName = "0.1.0"
+        versionName = "1.0.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    signingConfigs {
+        if (!signing.isEmpty) {
+            create("release") {
+                storeFile = File(signing.getProperty("storeFile"))
+                storePassword = signing.getProperty("password")
+                keyAlias = signing.getProperty("keyAlias")
+                keyPassword = signing.getProperty("password")
+            }
+        }
     }
 
     buildTypes {
@@ -33,6 +54,7 @@ android {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
+            signingConfig = signingConfigs.findByName("release")
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }
@@ -55,6 +77,7 @@ android {
         unitTests.all {
             it.maxParallelForks = 3
             it.maxHeapSize = "1g"
+            it.timeout = Duration.ofMinutes(3)
         }
     }
 
@@ -77,6 +100,10 @@ kotlin {
 
 room3 {
     schemaDirectory("$projectDir/schemas")
+}
+
+composeCompiler {
+    stabilityConfigurationFiles.add(layout.projectDirectory.file("compose-stability.conf"))
 }
 
 ktlint {
@@ -119,6 +146,9 @@ dependencies {
     implementation(libs.androidx.work.runtime)
     implementation(libs.coil.compose)
     implementation(libs.coil.network.okhttp)
+
+    androidTestImplementation(libs.androidx.test.runner)
+    androidTestImplementation(libs.androidx.test.junit)
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)

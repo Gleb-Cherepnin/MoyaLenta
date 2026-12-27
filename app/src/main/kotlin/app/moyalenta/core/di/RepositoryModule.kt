@@ -2,6 +2,8 @@ package app.moyalenta.core.di
 
 import app.moyalenta.channels.data.RoomChannelsRepository
 import app.moyalenta.channels.domain.ChannelsRepository
+import app.moyalenta.core.network.NetworkMonitor
+import app.moyalenta.core.network.SystemNetworkMonitor
 import app.moyalenta.core.notifications.NewVideosNotifier
 import app.moyalenta.core.notifications.SystemNewVideosNotifier
 import app.moyalenta.core.security.ApiKeyCipher
@@ -46,6 +48,9 @@ interface RepositoryModule {
 
     @Binds
     fun account(impl: DefaultAccountRepository): AccountRepository
+
+    @Binds
+    fun network(impl: SystemNetworkMonitor): NetworkMonitor
 
     @Binds
     fun notifier(impl: SystemNewVideosNotifier): NewVideosNotifier

@@ -255,6 +255,15 @@ class FeedSyncTest {
     }
 
     @Test
+    fun `перевод часов назад не останавливает автообновление`() = runTest {
+        data.connect()
+        data.publish("a", "one")
+        data.refresh.automatic()
+        data.clock.advance(Duration.ofHours(-5))
+        assertNotNull(data.refresh.automatic())
+    }
+
+    @Test
     fun `без настройки возвращается NOT_CONFIGURED`() = runTest {
         assertEquals(Outcome.Failure(AppError.NOT_CONFIGURED), sync())
     }

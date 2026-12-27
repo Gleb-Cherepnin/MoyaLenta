@@ -2,6 +2,8 @@ package app.moyalenta.testing
 
 import android.content.Context
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import androidx.room3.Room
 import androidx.sqlite.driver.AndroidSQLiteDriver
 import androidx.test.core.app.ApplicationProvider
@@ -33,12 +35,14 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.job
 import kotlinx.serialization.json.Json
 import mockwebserver3.MockWebServer
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import org.junit.rules.ExternalResource
 import org.junit.rules.TemporaryFolder
+import org.robolectric.shadows.ShadowLooper
 import retrofit2.Retrofit
 import retrofit2.converter.kotlinx.serialization.asConverterFactory
 import retrofit2.create
@@ -73,6 +77,7 @@ class DataLayer : ExternalResource() {
     val clock = MutableClock()
     val youTube = FakeYouTube()
     val cipher = FakeCipher()
+    private val viewModels = mutableListOf<ViewModel>()
     private val json = Json { ignoreUnknownKeys = true }
 
     val db by lazy {
@@ -133,6 +138,9 @@ class DataLayer : ExternalResource() {
         return id
     }
 
+    /** ViewModel, работу которой нужно остановить до закрытия базы. */
+    fun <T : ViewModel> track(viewModel: T): T = viewModel.also { viewModels += it }
+
     fun stopServer() = server.close()
 
     override fun before() {
@@ -142,13 +150,26 @@ class DataLayer : ExternalResource() {
     }
 
     override fun after() {
+        stopViewModels()
         db.close()
         scope.cancel()
         server.close()
         folder.delete()
     }
 
+    /** Корутины завершаются через главный поток, на котором идёт и сам тест: прокручиваем его, а не блокируем. */
+    private fun stopViewModels() {
+        val jobs = viewModels.map { it.viewModelScope.coroutineContext.job }
+        jobs.forEach { it.cancel() }
+        val deadline = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(TIMEOUT_MS)
+        while (jobs.any { !it.isCompleted } && System.nanoTime() < deadline) {
+            ShadowLooper.idleMainLooper()
+            Thread.sleep(POLL_MS)
+        }
+    }
+
     private companion object {
+        const val POLL_MS = 5L
         const val TIMEOUT_MS = 2_000L
     }
 }

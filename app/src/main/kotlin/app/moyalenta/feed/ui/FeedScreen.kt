@@ -72,7 +72,7 @@ fun FeedRoute(onSettings: () -> Unit, viewModel: FeedViewModel = hiltViewModel()
     val context = LocalContext.current
     LifecycleStartEffect(viewModel) {
         viewModel.onShown()
-        onStopOrDispose { }
+        onStopOrDispose { viewModel.onHidden() }
     }
     val actions = remember(viewModel, context, onSettings) {
         FeedActions(

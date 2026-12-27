@@ -10,6 +10,7 @@ import app.moyalenta.core.model.AppError
 import app.moyalenta.core.model.Channel
 import app.moyalenta.core.model.Video
 import app.moyalenta.core.model.isShort
+import app.moyalenta.core.network.NetworkMonitor
 import app.moyalenta.core.notifications.NewVideosNotifier
 import app.moyalenta.core.ui.toLocalDate
 import app.moyalenta.feed.domain.FeedFilter
@@ -23,11 +24,13 @@ import java.time.Instant
 import java.time.LocalDate
 import javax.inject.Inject
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
@@ -57,8 +60,9 @@ class FeedViewModel @Inject constructor(
     private val refresh: RefreshFeedUseCase,
     private val filter: FeedFilter,
     private val notifier: NewVideosNotifier,
+    private val network: NetworkMonitor,
     channels: ChannelsRepository,
-    synchronizer: FeedSynchronizer,
+    private val synchronizer: FeedSynchronizer,
     @DefaultDispatcher dispatcher: CoroutineDispatcher,
 ) : ViewModel() {
     private data class Content(
@@ -76,6 +80,7 @@ class FeedViewModel @Inject constructor(
 
     private val local = MutableStateFlow(Local())
     private var undoCounter = 0L
+    private var reconnect: Job? = null
 
     private val content: Flow<Content> =
         combine(feed.observeFeed(), channels.observeChannels(), settings.settings, filter.channelId) {
@@ -105,7 +110,8 @@ class FeedViewModel @Inject constructor(
                 selectedChannelId = content.selected,
                 refreshing = syncing,
                 updatedAt = status.lastSuccessAt,
-                error = status.error.takeUnless { syncing },
+                // Не прячем на время обновления: статус из базы приходит чуть позже syncing, и плашка мигала бы.
+                error = status.error,
                 openFailed = local.openFailed,
                 undo = local.undo,
             )
@@ -113,12 +119,25 @@ class FeedViewModel @Inject constructor(
 
     /** Лента стала видна: тихо обновляем, если пора, и считаем её содержимое увиденным. */
     fun onShown() {
+        reconnect = viewModelScope.launch { retryWhenOnline() }
         viewModelScope.launch {
             notifier.clear()
             feed.markAllSeen()
             val manualOnly = settings.settings.map { it.refreshHours == 0 }.first()
             val neverLoaded = state.first { it.updatedAt != null || it.loading || it.error != null }.updatedAt == null
             if (!manualOnly || neverLoaded) refresh.automatic()
+            feed.markAllSeen()
+        }
+    }
+
+    fun onHidden() {
+        reconnect?.cancel()
+    }
+
+    /** Связь появилась: доводим до конца обновление, которое сорвалось без неё. */
+    private suspend fun retryWhenOnline() = network.online.filter { it }.collect {
+        if (synchronizer.status.first().error == AppError.NO_INTERNET) {
+            refresh.manual()
             feed.markAllSeen()
         }
     }

@@ -6,6 +6,7 @@ import app.moyalenta.feed.domain.FeedFilter
 import app.moyalenta.feed.ui.FeedUiState
 import app.moyalenta.feed.ui.FeedViewModel
 import app.moyalenta.testing.DataLayer
+import app.moyalenta.testing.FakeNetwork
 import app.moyalenta.testing.FakeNotifier
 import app.moyalenta.testing.FakeYouTube.Companion.channelId
 import app.moyalenta.testing.MainDispatcherRule
@@ -13,6 +14,8 @@ import java.time.Duration
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
+import mockwebserver3.MockResponse
+import mockwebserver3.SocketEffect
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -29,10 +32,14 @@ class FeedViewModelTest {
     val data = DataLayer()
 
     private val filter = FeedFilter()
+    private val network = FakeNetwork()
 
-    private fun viewModel() = FeedViewModel(
-        data.feed, data.watched, data.settings, data.refresh, filter, FakeNotifier(),
-        data.channels, data.synchronizer, Dispatchers.Default,
+    private fun viewModel() = data.track(
+        FeedViewModel(
+            data.feed, data.watched, data.settings, data.refresh, filter, FakeNotifier(),
+            network,
+            data.channels, data.synchronizer, Dispatchers.Default,
+        ),
     )
 
     private fun FeedUiState.ids() = days.flatMap { day -> day.videos.map { it.id } }
@@ -119,6 +126,22 @@ class FeedViewModelTest {
         val state = vm.state.first { it.error != null }
         assertEquals(AppError.NO_INTERNET, state.error)
         assertEquals(1, state.count)
+    }
+
+    @Test
+    fun `после появления связи сорвавшееся обновление доводится до конца`() = runTest {
+        data.connect()
+        data.publish("a", "one")
+        // Обрыв соединения до ответа: для приложения это то же, что отсутствие сети.
+        data.youTube.intercept = { MockResponse.Builder().onResponseStart(SocketEffect.CloseSocket()).build() }
+        network.online.value = false
+        val vm = viewModel()
+        vm.onShown()
+        assertEquals(AppError.NO_INTERNET, vm.state.first { it.error != null }.error)
+
+        data.youTube.intercept = { null }
+        network.online.value = true
+        assertEquals(1, vm.state.first { it.error == null && it.count > 0 }.count)
     }
 
     @Test

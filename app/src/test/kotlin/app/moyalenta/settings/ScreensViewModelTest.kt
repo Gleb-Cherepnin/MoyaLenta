@@ -37,7 +37,7 @@ class ScreensViewModelTest {
 
     @Test
     fun `подключение показывает ошибку, затем успех и забывает ключ`() = runTest {
-        val vm = ConnectViewModel(data.account)
+        val vm = data.track(ConnectViewModel(data.account))
         assertFalse(vm.state.value.canSubmit)
         vm.onKey(" $KEY ")
         vm.onChannel("@me")
@@ -62,7 +62,7 @@ class ScreensViewModelTest {
         data.synchronizer.sync()
         data.watched.markWatched(one, Instant.ofEpochMilli(1))
         data.watched.markWatched(two, Instant.ofEpochMilli(2))
-        val vm = HistoryViewModel(data.watched, Dispatchers.Default)
+        val vm = data.track(HistoryViewModel(data.watched, Dispatchers.Default))
         assertEquals(listOf(two, one), vm.state.first { it.videos.size == 2 }.videos.map { it.video.id })
 
         vm.onQuery("борщ")
@@ -83,7 +83,7 @@ class ScreensViewModelTest {
         data.publish("b", "two")
         data.synchronizer.sync()
         val filter = FeedFilter()
-        val vm = ChannelsViewModel(data.channels, filter, Dispatchers.Default)
+        val vm = data.track(ChannelsViewModel(data.channels, filter, Dispatchers.Default))
         val last = vm.state.first { it.channels.size == 2 }.channels.last()
         vm.onTogglePinned(last)
         assertEquals(last.id, vm.state.first { state -> state.channels.any { it.pinned } }.channels.first().id)
@@ -101,7 +101,7 @@ class ScreensViewModelTest {
     fun `настройки сохраняются, экспорт и импорт проходят через файл`() = runTest {
         data.connect()
         data.watched.markWatched(FakeYouTube.videoId("seen"))
-        val vm = SettingsViewModel(data.settings, data.backup, data.feed, data.account, data.quota)
+        val vm = data.track(SettingsViewModel(data.settings, data.backup, data.feed, data.account, data.quota))
         vm.onTheme(ThemeMode.LIGHT)
         vm.onRefreshHours(6)
         val saved = vm.state.first { it.settings.refreshHours == 6 && it.account != null }

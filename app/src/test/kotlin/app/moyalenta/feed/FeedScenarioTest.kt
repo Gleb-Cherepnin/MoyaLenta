@@ -16,6 +16,7 @@ import app.moyalenta.feed.domain.FeedFilter
 import app.moyalenta.feed.ui.FeedRoute
 import app.moyalenta.feed.ui.FeedViewModel
 import app.moyalenta.testing.DataLayer
+import app.moyalenta.testing.FakeNetwork
 import app.moyalenta.testing.FakeNotifier
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
@@ -44,9 +45,12 @@ class FeedScenarioTest {
             id = data.publish("a", "one")
             data.synchronizer.sync()
         }
-        val viewModel = FeedViewModel(
-            data.feed, data.watched, data.settings, data.refresh, FeedFilter(), FakeNotifier(),
-            data.channels, data.synchronizer, Dispatchers.Default,
+        val viewModel = data.track(
+            FeedViewModel(
+                data.feed, data.watched, data.settings, data.refresh, FeedFilter(), FakeNotifier(),
+                FakeNetwork(),
+                data.channels, data.synchronizer, Dispatchers.Default,
+            ),
         )
         compose.setContent { MoyaLentaTheme { FeedRoute(onSettings = {}, viewModel = viewModel) } }
         awaitText(title)
